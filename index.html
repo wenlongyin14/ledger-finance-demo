@@ -1,0 +1,3389 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ledger 财务工作台 · 演示</title>
+<style>
+:root{--ink:#1d2b28;--muted:#77827d;--line:#e8ece8;--paper:#fff;--canvas:#f6f8f5;--green:#167a5a;--green2:#e7f3ed;--navy:#203c36;--amber:#b57825;--amberbg:#fff5e4;--red:#bd5c51;--redbg:#fdf0ee;--blue:#3d6a8a;--bluebg:#eaf2f8;--shadow:0 8px 24px rgba(30,58,48,.05);--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--green)}
+.hide{display:none!important}
+
+/* 登录 */
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 20% 10%,#eef4ef,var(--canvas))}
+.login-card{width:min(400px,100%);background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px 28px;box-shadow:0 18px 50px rgba(30,58,48,.08)}
+.login-brand{display:flex;align-items:center;gap:11px;margin-bottom:22px}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-family:Georgia,serif;font-size:19px}
+.login-brand h1{font-size:16px;margin:0}
+.login-brand p{margin:2px 0 0;font-size:10px;color:#9aa49f;letter-spacing:1.3px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.field input{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 11px;font-size:13px;background:#fbfcfa;outline:none;transition:.15s}
+.field input:focus{border-color:var(--green);background:#fff;box-shadow:0 0 0 3px rgba(22,122,90,.08)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px;font-size:12.5px;color:var(--navy);font-weight:600;transition:.15s}
+.btn:hover{background:#f6f8f5}
+.btn-p{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-p:hover{background:#126349}
+.btn-block{width:100%;padding:11px;font-size:13.5px;margin-top:6px}
+.err{background:var(--redbg);color:var(--red);font-size:12px;border-radius:8px;padding:9px 11px;margin-bottom:12px;display:none}
+.err.show{display:block}
+.login-hint{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:11px;color:var(--muted);line-height:1.9}
+.login-hint code{background:#f2f5f2;border-radius:4px;padding:1px 5px;font-size:10.5px;color:var(--navy)}
+
+/* 布局 */
+.layout{min-height:100vh;display:flex}
+.sidebar{width:236px;background:#fff;border-right:1px solid var(--line);padding:18px 13px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px}
+.brand-name{font-size:15px;font-weight:750}
+.brand-sub{font-size:9px;color:#9aa49f;letter-spacing:1.4px;margin-top:1px}
+.nav-label{font-size:10px;color:#a2aaa6;letter-spacing:1px;padding:11px 9px 6px}
+.nav{display:grid;gap:3px}
+.nav button{border:0;background:transparent;color:#68756f;text-align:left;padding:9px 10px;border-radius:8px;display:flex;align-items:center;gap:10px;font-weight:550;width:100%;position:relative}
+.nav button:hover{background:#f5f8f5;color:var(--navy)}
+.nav button.active{color:var(--green);background:var(--green2);font-weight:700}
+.nav .ico{width:18px;text-align:center;font-size:15px}
+.nav .soon{margin-left:auto;font-size:8.5px;color:#aab2ad;background:#f4f6f3;border-radius:20px;padding:1px 6px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.ent{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fbfcfa}
+.ent-name{font-size:12px;font-weight:700}
+.ent-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.who{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11px;color:var(--muted)}
+.who .avatar{width:22px;height:22px;border-radius:50%;background:var(--green2);color:var(--green);display:grid;place-items:center;font-size:10px;font-weight:700}
+.who button{margin-left:auto;border:0;background:transparent;color:#a2aaa6;font-size:10px;padding:2px 4px}
+.who button:hover{color:var(--red)}
+.main{margin-left:236px;flex:1;min-width:0}
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:12px 26px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:4}
+.crumb{font-size:12px;color:var(--muted)}
+.crumb b{color:var(--ink);font-size:15px}
+.switches{margin-left:auto;display:flex;align-items:center;gap:9px}
+.sw-switch{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:3px 4px 3px 9px;background:#fbfcfa}
+.sw-switch label{font-size:10px;color:var(--muted)}
+.sw-switch select{border:0;background:transparent;font-size:12px;font-weight:650;color:var(--navy);padding:3px 4px;outline:none}
+.page{padding:22px 26px 40px}
+
+/* 卡片与表格 */
+.hero{background:linear-gradient(120deg,#1c4a3a,#167a5a);color:#fff;border-radius:var(--r);padding:18px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hero h1{font-size:18px;margin:0 0 3px}
+.hero p{margin:0;font-size:11px;opacity:.82;max-width:640px}
+.hero .hz{margin-left:auto;font-size:11px;background:rgba(255,255,255,.13);border-radius:9px;padding:8px 12px;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;box-shadow:var(--shadow)}
+.card .t{font-size:11px;color:var(--muted)}
+.card .v{font-size:23px;font-weight:760;margin:5px 0 2px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.card .s{font-size:10px;color:#9aa49f}
+.up{color:var(--green)}
+.down{color:var(--red)}
+.warn{background:var(--amberbg);border-color:#f0dcb8}
+.warn .v{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:13px;margin-top:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 3px;font-size:14px}
+.panel .sub{font-size:10px;color:var(--muted);margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:#9aa49f;font-weight:600;font-size:10px;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid #f1f4f0;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:650}
+.t-green{background:var(--green2);color:var(--green)}
+.t-amber{background:var(--amberbg);color:var(--amber)}
+.t-red{background:var(--redbg);color:var(--red)}
+.t-blue{background:var(--bluebg);color:var(--blue)}
+.t-gray{background:#f0f2ef;color:#7d8781}
+.bar{height:6px;background:#eef1ed;border-radius:6px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:6px}
+.bar.over i{background:var(--red)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.mini .m{background:#fbfcfa;border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.mini .m .k{font-size:10px;color:var(--muted)}
+.mini .m .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px}
+.empty{text-align:center;padding:26px 10px;color:#a2aaa6;font-size:12px}
+.soon-panel{background:#fff;border:1px dashed #d9e2da;border-radius:var(--r);padding:34px 24px;text-align:center;margin-top:16px}
+.soon-panel h3{font-size:15px;margin:0 0 6px}
+.soon-panel p{font-size:12px;color:var(--muted);margin:0 auto;max-width:460px;line-height:1.8}
+.soon-panel .plan{display:inline-block;margin-top:14px;font-size:11px;background:var(--green2);color:var(--green);border-radius:8px;padding:6px 12px;font-weight:600}
+.loading{padding:40px;text-align:center;color:#a2aaa6;font-size:12px}
+@media(max-width:1040px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.sidebar{width:200px}.main{margin-left:200px}}
+@media(max-width:700px){.sidebar{position:static;width:100%}.main{margin-left:0}.layout{display:block}.nav{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr 1fr}.page{padding:16px}}
+
+/* ---------- 静态演示版：不可操作的按钮与提示 ---------- */
+.demo-off{opacity:.4!important;filter:grayscale(.6);cursor:not-allowed!important;box-shadow:none!important}
+.demo-pill{display:inline-flex;align-items:center;gap:7px;background:var(--green2);color:var(--green);
+  border:1px solid #cfe6da;font-size:11px;font-weight:600;letter-spacing:.2px;padding:6px 11px;border-radius:999px}
+.demo-pill i{width:6px;height:6px;border-radius:50%;background:var(--green);display:block}
+.demo-toast{position:fixed;left:50%;bottom:62px;transform:translateX(-50%) translateY(8px);z-index:70;
+  background:rgba(32,60,54,.95);color:#fff;font-size:12.5px;line-height:1.6;padding:10px 18px;
+  border-radius:10px;opacity:0;transition:.2s;pointer-events:none;max-width:82vw;text-align:center}
+.demo-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:700px){.demo-badge{right:10px;bottom:10px;font-size:10px;padding:7px 11px}}
+/* 窄面板里的表格不折行，避免「第 2 期」「2026-11-20」被拆断 */
+#page .grid2 table td,#page .grid2 table th{white-space:nowrap}
+#page .grid2 .panel{overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">加载中…</div></div>
+
+<script>
+/* =====================================================================
+   静态演示层（Demo）
+   ---------------------------------------------------------------------
+   这份文件是「给客户看界面」的静态版本，没有后端：
+   · 所有 /api/v1/* 由下面的 mock 直接返回示例数据（数据与种子数据同源）
+   · 只开放读取与翻页；新建 / 导入 / 上传 / 保存 / 删除 / 导出 全部禁用
+   · 账号管理页整体移除（属内部权限功能，不对外展示）
+   · 登录页跳过，进来就是工作台
+   ===================================================================== */
+const DEMO_MSG = "演示版本：只展示界面与示例数据，不做真实改动。";
+const DEMO_AS_OF = "2026-12-11";   // 演示基准日：逾期天数、汇率新鲜度都按这一天算
+const DEMO_PERIOD = "2026-11";
+localStorage.setItem("ledger.token", "demo");
+
+const D = (function () {
+  const RATE = { HKD: 1, CNY: 1.1764, USD: 7.8282 };
+  const r2 = (n) => Math.round(Number(n) * 100) / 100;
+  const toHkd = (a, c) => r2(Number(a) * (RATE[c] || 1));
+  const dayDiff = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+
+  const SUBS = [
+    { id: 1, code: "01", name: "咨询业务" },
+    { id: 2, code: "02", name: "跨境电商" },
+    { id: 3, code: "03", name: "总部及共享" },
+  ];
+  const BANKS = [
+    { id: 1, bank_name: "HSBC 汇丰", alias: "汇丰 HKD 往来", currency: "HKD", sub_account_id: 1 },
+    { id: 2, bank_name: "HSBC 汇丰", alias: "汇丰 CNY 收款", currency: "CNY", sub_account_id: 1 },
+    { id: 3, bank_name: "招商永隆", alias: "永隆 CNY 结算", currency: "CNY", sub_account_id: 2 },
+    { id: 4, bank_name: "招商永隆", alias: "永隆 USD 结算", currency: "USD", sub_account_id: 2 },
+  ];
+  const CATS = [
+    { id: 1, code: "I01", name: "咨询服务收入", kind: "income" },
+    { id: 2, code: "I02", name: "电商销售收入", kind: "income" },
+    { id: 3, code: "I09", name: "其他收入", kind: "income" },
+    { id: 4, code: "E01", name: "采购成本", kind: "expense" },
+    { id: 5, code: "E02", name: "平台及佣金", kind: "expense" },
+    { id: 6, code: "E03", name: "物流运费", kind: "expense" },
+    { id: 7, code: "E04", name: "办公及行政", kind: "expense" },
+    { id: 8, code: "E05", name: "专业服务费", kind: "expense" },
+    { id: 9, code: "E06", name: "银行手续费", kind: "expense" },
+    { id: 10, code: "E07", name: "薪酬及强积金", kind: "expense" },
+    { id: 11, code: "E08", name: "差旅交通", kind: "expense" },
+    { id: 12, code: "E09", name: "税费及规费", kind: "expense" },
+  ];
+  const CODE_SETS = {
+    business_line: [{ code: "CSL", name: "咨询业务" }, { code: "ECB", name: "跨境电商" }],
+    contract_type: [
+      { code: "SVC", name: "服务/咨询合同" }, { code: "PUR", name: "采购合同" },
+      { code: "LOG", name: "物流合同" }, { code: "CLR", name: "清关合同/服务" },
+      { code: "TAX", name: "税务服务/代理" }, { code: "WEB", name: "建站/网站服务" },
+      { code: "BRD", name: "品牌注册/知识产权" }, { code: "PLT", name: "平台/店铺框架协议" },
+      { code: "MKT", name: "营销推广合同" }, { code: "NDA", name: "保密协议" },
+      { code: "EMP", name: "雇佣/顾问合同" }, { code: "LEA", name: "租赁合同" },
+      { code: "OTH", name: "其他合同" },
+    ],
+    txn_type: [
+      { code: "RCV", name: "收款" }, { code: "PAY", name: "付款" },
+      { code: "INV", name: "开票/账单" }, { code: "CRN", name: "贷项/冲减" },
+      { code: "RFD", name: "退款" }, { code: "ADJ", name: "调整" },
+    ],
+  };
+
+  /* ---- 合同：编号规则 HK01-业务线-合同类型-年份-4位流水 ---- */
+  const CRAW = [
+    { id: 1, no: "HK01-CSL-SVC-2026-0001", party: "灵虎机器人（深圳）有限公司", dir: "receivable",
+      sub: 1, cur: "CNY", bl: "CSL", ct: "SVC", sign: "2026-10-01", files: 2,
+      note: "咨询服务，分 3 期收款；第 3 期 12-20 到期",
+      plan: [[1, "2026-10-28", 60000, 60000], [2, "2026-11-18", 60000, 60000], [3, "2026-12-20", 60000, 0]] },
+    { id: 2, no: "HK01-CSL-SVC-2026-0002", party: "智行科技（香港）有限公司", dir: "receivable",
+      sub: 1, cur: "HKD", bl: "CSL", ct: "SVC", sign: "2026-10-15", files: 1,
+      note: "两期收款；第 2 期 11-20 到期未收",
+      plan: [[1, "2026-11-05", 42000, 42000], [2, "2026-11-20", 42000, 0]] },
+    { id: 3, no: "HK01-ECB-PUR-2026-0001", party: "深圳供应链有限公司", dir: "payable",
+      sub: 2, cur: "CNY", bl: "ECB", ct: "PUR", sign: "2026-10-20", files: 1,
+      note: "采购货款分 2 期；第 2 期 12-10 到期未付",
+      plan: [[1, "2026-11-10", 85000, 85000], [2, "2026-12-10", 115000, 0]] },
+    { id: 4, no: "HK01-ECB-PLT-2026-0001", party: "阿里巴巴国际站（平台结算）", dir: "receivable",
+      sub: 2, cur: "USD", bl: "ECB", ct: "PLT", sign: "2026-07-01", files: 0,
+      note: "一年期店铺框架协议，按平台结算周期回款",
+      plan: [[1, "2026-11-05", 4500, 4500], [2, "2026-12-05", 4500, 0], [3, "2027-01-05", 3000, 0]] },
+    { id: 5, no: "HK01-ECB-LOG-2026-0001", party: "顺丰国际物流（香港）有限公司", dir: "payable",
+      sub: 2, cur: "CNY", bl: "ECB", ct: "LOG", sign: "2026-11-01", files: 0,
+      note: "国际运费月结，分 2 期",
+      plan: [[1, "2026-11-12", 12000, 12000], [2, "2026-12-12", 12000, 0]] },
+  ];
+
+  const CONTRACTS = CRAW.map((c) => {
+    const total = r2(c.plan.reduce((s, p) => s + p[2], 0));
+    const settled = r2(c.plan.reduce((s, p) => s + p[3], 0));
+    return { ...c, total, settled, gap: r2(total - settled) };
+  });
+
+  /* ---- 流水（只造现金类：RCV / PAY / RFD，另有 1 笔内部调拨） ---- */
+  const TRAW = [
+    { id: 1, d: "2026-11-18", no: "HK01-CSL-RCV-2026-0002", tt: "RCV", type: "income", cat: 1,
+      party: "灵虎机器人（深圳）有限公司", sum: "咨询项目款 第2期", sub: 1, cur: "CNY", amt: 60000, cid: 1, seq: 2 },
+    { id: 2, d: "2026-11-05", no: "HK01-CSL-RCV-2026-0003", tt: "RCV", type: "income", cat: 1,
+      party: "智行科技（香港）有限公司", sum: "咨询服务费 第1期", sub: 1, cur: "HKD", amt: 42000, cid: 2, seq: 1 },
+    { id: 3, d: "2026-11-05", no: "HK01-ECB-RCV-2026-0001", tt: "RCV", type: "income", cat: 2,
+      party: "阿里巴巴国际站（平台结算）", sum: "平台结算回款 第1期", sub: 2, cur: "USD", amt: 4500, cid: 4, seq: 1 },
+    { id: 4, d: "2026-11-25", no: "HK01-CSL-RCV-2026-0004", tt: "RCV", type: "income", cat: 1,
+      party: "恒峰贸易有限公司", sum: "顾问服务费（无合同）", sub: 1, cur: "HKD", amt: 88000, cid: null, seq: null },
+    { id: 5, d: "2026-11-12", no: "HK01-CSL-PAY-2026-0001", tt: "PAY", type: "expense", cat: 11,
+      party: "携程商旅", sum: "项目差旅机票酒店", sub: 1, cur: "HKD", amt: 3450, cid: null, seq: null },
+    { id: 6, d: "2026-11-10", no: "HK01-ECB-PAY-2026-0001", tt: "PAY", type: "expense", cat: 4,
+      party: "深圳供应链有限公司", sum: "采购货款 第1期", sub: 2, cur: "CNY", amt: 85000, cid: 3, seq: 1 },
+    { id: 7, d: "2026-11-08", no: "HK01-ECB-PAY-2026-0002", tt: "PAY", type: "expense", cat: 5,
+      party: "阿里巴巴国际站", sum: "平台年费（无合同）", sub: 2, cur: "CNY", amt: 29800, cid: null, seq: null },
+    { id: 8, d: "2026-11-12", no: "HK01-ECB-PAY-2026-0003", tt: "PAY", type: "expense", cat: 6,
+      party: "顺丰国际物流（香港）有限公司", sum: "国际运费 第1期", sub: 2, cur: "CNY", amt: 12000, cid: 5, seq: 1 },
+    { id: 9, d: "2026-11-22", no: "HK01-ECB-RFD-2026-0001", tt: "RFD", type: "expense", cat: 5,
+      party: "平台买家（C 端）", sum: "C 端订单退款", sub: 2, cur: "USD", amt: 320, cid: null, seq: null },
+    { id: 10, d: "2026-11-08", no: null, tt: null, type: "expense", cat: 12,
+      party: "香港税务局", sum: "利得税暂缴税", sub: 3, cur: "HKD", amt: 12800, cid: null, seq: null },
+    { id: 11, d: "2026-11-12", no: null, tt: null, type: "expense", cat: 9,
+      party: "HSBC 汇丰", sum: "账户管理费", sub: 3, cur: "HKD", amt: 260, cid: null, seq: null },
+    { id: 12, d: "2026-11-15", no: null, tt: null, type: "transfer", cat: null,
+      party: "汇丰 HKD → 永隆 CNY", sum: "内部调拨换汇（不计入收支）", sub: 3, cur: "HKD", amt: 50000, cid: null, seq: null },
+  ];
+
+  const contractsById = {};
+  CONTRACTS.forEach((c) => { contractsById[c.id] = c; });
+
+  const TXNS = TRAW.map((t) => {
+    const c = t.cid ? contractsById[t.cid] : null;
+    return {
+      id: t.id, txn_date: t.d, txn_no: t.no, txn_type: t.tt, type: t.type,
+      counterparty: t.party, summary: t.sum,
+      sub_account_id: t.sub, sub_account_name: SUBS.find((s) => s.id === t.sub).name,
+      currency: t.cur, amount: r2(t.amt), amount_hkd: toHkd(t.amt, t.cur),
+      category_id: t.cat,
+      contract_id: t.cid, contract_no: c ? c.no : null, installment_seq: t.seq,
+      status: c ? "matched" : "pending",
+    };
+  }).sort((a, b) => (a.txn_date < b.txn_date ? 1 : a.txn_date > b.txn_date ? -1 : b.id - a.id));
+
+  /* ---- 票据 ---- */
+  const IRAW = [
+    { id: 1, d: "2026-11-02", dir: "output", doc: "invoice", no: "HK-INV-2026-014", party: "灵虎机器人（深圳）有限公司",
+      cat: 1, sub: 1, cur: "CNY", amt: 60000, tax: 3396.23, st: "used", note: "第 2 期咨询费" },
+    { id: 2, d: "2026-11-05", dir: "input", doc: "invoice", no: "44001234", party: "阿里巴巴国际站",
+      cat: 5, sub: 2, cur: "CNY", amt: 29800, tax: 1686.79, st: "used", note: "平台年费" },
+    { id: 3, d: "2026-11-06", dir: "output", doc: "invoice", no: "HK-INV-2026-015", party: "智行科技（香港）有限公司",
+      cat: 1, sub: 1, cur: "HKD", amt: 42000, tax: 0, st: "used", note: "第 1 期服务费" },
+    { id: 4, d: "2026-11-08", dir: "input", doc: "invoice", no: "44002211", party: "深圳供应链有限公司",
+      cat: 4, sub: 2, cur: "CNY", amt: 85000, tax: 9778.76, st: "used", note: "采购货款" },
+    { id: 5, d: "2026-11-12", dir: "input", doc: "invoice", no: "44003388", party: "顺丰国际物流（香港）有限公司",
+      cat: 6, sub: 2, cur: "CNY", amt: 12000, tax: 990.83, st: "used", note: "国际运费" },
+    { id: 6, d: "2026-11-12", dir: "input", doc: "receipt", no: null, party: "携程商旅",
+      cat: 11, sub: 1, cur: "HKD", amt: 3450, tax: 0, st: "used", note: "差旅报销凭证" },
+    { id: 7, d: "2026-11-15", dir: "input", doc: "receipt", no: null, party: "香港税务局",
+      cat: 12, sub: 3, cur: "HKD", amt: 12800, tax: 0, st: "used", note: "利得税暂缴收据" },
+    { id: 8, d: "2026-11-20", dir: "output", doc: "invoice", no: "HK-INV-2026-016", party: "阿里巴巴国际站（平台结算）",
+      cat: 2, sub: 2, cur: "USD", amt: 4500, tax: 0, st: "archived", note: "平台服务费账单" },
+    { id: 9, d: "2026-11-25", dir: "output", doc: "invoice", no: "HK-INV-2026-017", party: "恒峰贸易有限公司",
+      cat: 1, sub: 1, cur: "HKD", amt: 88000, tax: 0, st: "unused", note: "顾问服务费，待收款后转已使用" },
+    { id: 10, d: "2026-11-27", dir: "input", doc: "invoice", no: "44005512", party: "深圳供应链有限公司",
+      cat: 7, sub: 2, cur: "CNY", amt: 5600, tax: 644.25, st: "unused", note: "包装物料" },
+    { id: 11, d: "2026-12-03", dir: "input", doc: "receipt", no: null, party: "香港宽频",
+      cat: 7, sub: 3, cur: "HKD", amt: 1286, tax: 0, st: "unused", note: "办公室宽带月费" },
+  ];
+
+  const catById = {};
+  CATS.forEach((c) => { catById[c.id] = c; });
+  const subById = {};
+  SUBS.forEach((s) => { subById[s.id] = s; });
+
+  const INVOICES = IRAW.map((v) => ({
+    id: v.id, invoice_date: v.d, direction: v.dir, doc_type: v.doc, invoice_no: v.no,
+    counterparty: v.party, category_id: v.cat, category_name: (catById[v.cat] || {}).name || "—",
+    sub_account_id: v.sub, sub_account_name: subById[v.sub].name,
+    currency: v.cur, amount: r2(v.amt), tax_amount: r2(v.tax), amount_hkd: toHkd(v.amt, v.cur),
+    status: v.st, note: v.note, file_count: v.id === 9 ? 0 : (v.id <= 8 ? 1 : 0),
+  }));
+
+  /* ---- 报销单 ---- */
+  const RRAW = [
+    { id: 1, no: "RB-2026-0012", who: "陈大文", date: "2026-11-14", cur: "HKD", st: "paid",
+      paid: "2026-11-18", bank: "HSBC 汇丰 汇丰 HKD 往来", sub: 1, txn_no: "HK01-CSL-PAY-2026-0002",
+      note: "深圳客户拜访",
+      items: [[1, "2026-11-06", 11, 320, "客户拜访往返车费"], [2, "2026-11-13", 11, 1180, "客户商务午餐"],
+              [3, "2026-11-13", 11, 2362, "深圳出差高铁"]] },
+    { id: 2, no: "RB-2026-0013", who: "咔姐", date: "2026-11-20", cur: "CNY", st: "open",
+      paid: null, bank: null, sub: 2, txn_no: null, note: "供应商洽谈差旅",
+      items: [[1, "2026-11-16", 11, 2180, "杭州供应商洽谈机票"], [2, "2026-11-17", 6, 380, "样品快递"],
+              [3, "2026-11-18", 7, 1720, "供应商招待"]] },
+    { id: 3, no: "RB-2026-0014", who: "林小姐", date: "2026-11-26", cur: "HKD", st: "open",
+      paid: null, bank: null, sub: 3, txn_no: null, note: "办公室日常采购",
+      items: [[1, "2026-11-24", 7, 746, "打印纸与文具"], [2, "2026-11-25", 7, 500, "打印机墨盒"]] },
+    { id: 4, no: "RB-2026-0015", who: "陈大文", date: "2026-12-02", cur: "HKD", st: "paid",
+      paid: "2026-12-05", bank: "HSBC 汇丰 汇丰 HKD 往来", sub: 1, txn_no: null, note: "客户年度答谢会",
+      items: [[1, "2026-12-01", 8, 2180, "会议场地租用"]] },
+    { id: 5, no: "RB-2026-0016", who: "咔姐", date: "2026-12-05", cur: "CNY", st: "void",
+      paid: null, bank: null, sub: 2, txn_no: null, note: "重复报销，已作废",
+      items: [[1, "2026-12-04", 6, 980, "快递费（重复提交）"]] },
+  ];
+
+  const REIMBS = RRAW.map((r) => {
+    const total = r2(r.items.reduce((s, i) => s + i[3], 0));
+    return {
+      id: r.id, reimb_no: r.no, applicant: r.who, apply_date: r.date, currency: r.cur,
+      total_amount: total, amount_hkd: toHkd(total, r.cur), item_count: r.items.length,
+      file_count: r.items.length, status: r.st, paid_date: r.paid,
+      paid_bank_name: r.bank, txn_no: r.txn_no, sub_account_id: r.sub,
+      sub_account_name: subById[r.sub].name, note: r.note,
+      items: r.items.map((i) => ({
+        id: r.id * 100 + i[0], seq: i[0], expense_date: i[1],
+        category_id: i[2], category_name: (catById[i[2]] || {}).name || "—",
+        amount: r2(i[3]), note: i[4], invoice_id: null,
+      })),
+    };
+  });
+
+  /* ---- 附件（示例） ---- */
+  const FILES = {
+    contract: {
+      1: [
+        { id: 11, original_name: "咨询服务合同_灵虎机器人_签署版.pdf", size_bytes: 1887436, size_human: "1.8 MB", created_at: "2026-10-02T10:12:00" },
+        { id: 12, original_name: "补充协议_第3期付款安排.pdf", size_bytes: 612352, size_human: "598 KB", created_at: "2026-11-19T16:40:00" },
+      ],
+      2: [{ id: 21, original_name: "服务合同_智行科技_2026.pdf", size_bytes: 987136, size_human: "964 KB", created_at: "2026-10-16T09:05:00" }],
+      3: [{ id: 31, original_name: "采购合同_深圳供应链_2026Q4.pdf", size_bytes: 2345984, size_human: "2.2 MB", created_at: "2026-10-21T14:22:00" }],
+    },
+    invoice: {
+      1: [{ id: 101, original_name: "HK-INV-2026-014.pdf", size_bytes: 184320, size_human: "180 KB", created_at: "2026-11-02T11:30:00" }],
+      4: [{ id: 104, original_name: "增值税发票_44002211.jpg", size_bytes: 1523712, size_human: "1.5 MB", created_at: "2026-11-08T15:10:00" }],
+      6: [{ id: 106, original_name: "携程行程单_1112.pdf", size_bytes: 92160, size_human: "90 KB", created_at: "2026-11-12T18:02:00" }],
+    },
+    reimb: {
+      1: [{ id: 201, original_name: "高铁票_深圳往返.jpg", size_bytes: 786432, size_human: "768 KB", created_at: "2026-11-14T09:40:00" },
+          { id: 202, original_name: "餐饮小票.jpg", size_bytes: 512000, size_human: "500 KB", created_at: "2026-11-14T09:41:00" }],
+      2: [{ id: 203, original_name: "机票行程单_杭州.pdf", size_bytes: 143360, size_human: "140 KB", created_at: "2026-11-20T10:15:00" }],
+    },
+  };
+
+  /* ---- 汇率 ---- */
+  const FX_ROWS = [
+    { currency: "CNY", rate: 1.1764, effective_date: "2026-12-11", source: "frankfurter", status: "ok", stale_days: 0 },
+    { currency: "USD", rate: 7.8282, effective_date: "2026-12-11", source: "frankfurter", status: "ok", stale_days: 0 },
+    { currency: "EUR", rate: 8.6124, effective_date: "2026-12-08", source: "frankfurter", status: "stale", stale_days: 3 },
+    { currency: "GBP", rate: 10.084, effective_date: "2026-11-30", source: "manual（财务录入）", status: "ok", stale_days: 0 },
+  ];
+
+  /* ---- 聚合 ---- */
+  const novTxns = (subId) => TXNS.filter((t) => String(t.txn_date).startsWith(DEMO_PERIOD)
+    && (!subId || String(t.sub_account_id) === String(subId)));
+
+  function dashboard(subId) {
+    const rows = novTxns(subId);
+    const income = r2(rows.filter((t) => t.type === "income").reduce((s, t) => s + t.amount_hkd, 0));
+    const expense = r2(rows.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount_hkd, 0));
+    const transfer = r2(rows.filter((t) => t.type === "transfer").reduce((s, t) => s + t.amount_hkd, 0));
+
+    const cs = CONTRACTS.filter((c) => !subId || String(c.sub) === String(subId));
+    const overdue = [];
+    cs.forEach((c) => c.plan.forEach((p) => {
+      const gap = r2(p[2] - p[3]);
+      if (gap > 0 && p[1] < DEMO_AS_OF) {
+        overdue.push({ contract_no: c.no, counterparty: c.party, seq: p[0], due_date: p[1],
+          gap, currency: c.cur, days_overdue: dayDiff(p[1], DEMO_AS_OF) });
+      }
+    }));
+    overdue.sort((a, b) => b.days_overdue - a.days_overdue);
+
+    const gapMap = {};
+    cs.forEach((c) => {
+      if (c.gap <= 0) return;
+      const k = c.cur + "|" + c.dir;
+      gapMap[k] = gapMap[k] || { currency: c.cur, direction: c.dir, gap: 0 };
+      gapMap[k].gap = r2(gapMap[k].gap + c.gap);
+    });
+    const gapDetail = Object.values(gapMap).map((g) => ({ ...g, gap_hkd: toHkd(g.gap, g.currency) }));
+    gapDetail.sort((a, b) => b.gap_hkd - a.gap_hkd);
+
+    const sumDir = (dir) => r2(gapDetail.filter((g) => g.direction === dir).reduce((s, g) => s + g.gap_hkd, 0));
+
+    const bySub = SUBS.map((s) => {
+      const rr = novTxns(s.id);
+      return {
+        name: s.name,
+        income_hkd: r2(rr.filter((t) => t.type === "income").reduce((x, t) => x + t.amount_hkd, 0)),
+        expense_hkd: r2(rr.filter((t) => t.type === "expense").reduce((x, t) => x + t.amount_hkd, 0)),
+      };
+    });
+
+    return {
+      period: DEMO_PERIOD,
+      income_hkd: income, expense_hkd: expense, net_hkd: r2(income - expense), transfer_hkd: transfer,
+      pending_txn_count: rows.filter((t) => t.status === "pending" && t.type !== "transfer").length,
+      overdue, gap_detail: gapDetail,
+      receivable_gap_hkd: sumDir("receivable"), payable_gap_hkd: sumDir("payable"),
+      gap_rate_note: `折 HKD 采用 ${DEMO_AS_OF} 最新有效汇率（CNY ${RATE.CNY} / USD ${RATE.USD}），各币种独立折算后相加。`,
+      by_sub_account: bySub,
+    };
+  }
+
+  function contractsList(subId) {
+    const items = CONTRACTS.filter((c) => !subId || String(c.sub) === String(subId)).map((c) => ({
+      id: c.id, contract_no: c.no, counterparty: c.party, direction: c.dir,
+      sub_account_name: subById[c.sub].name, total_amount: c.total, settled_amount: c.settled,
+      currency: c.cur, gap: c.gap, file_count: c.files || 0,
+      business_line: c.bl, contract_type: c.ct, sign_date: c.sign,
+    }));
+    return { total: items.length, items };
+  }
+
+  function contractsGap(subId) {
+    const d = dashboard(subId);
+    const items = [];
+    const acc = {};
+    CONTRACTS.filter((c) => !subId || String(c.sub) === String(subId)).forEach((c) => {
+      const k = c.cur + "|" + c.dir;
+      acc[k] = acc[k] || { currency: c.cur, direction: c.dir, total: 0, settled: 0, gap: 0 };
+      acc[k].total = r2(acc[k].total + c.total);
+      acc[k].settled = r2(acc[k].settled + c.settled);
+      acc[k].gap = r2(acc[k].gap + c.gap);
+    });
+    Object.values(acc).forEach((a) => items.push({ ...a, gap_hkd: toHkd(a.gap, a.currency) }));
+    items.sort((a, b) => b.gap_hkd - a.gap_hkd);
+    return { items, note: d.gap_rate_note, receivable_gap_hkd: d.receivable_gap_hkd, payable_gap_hkd: d.payable_gap_hkd };
+  }
+
+  function contractDetail(id) {
+    const c = contractsById[id];
+    if (!c) return null;
+    return {
+      id: c.id, contract_no: c.no, counterparty: c.party, direction: c.dir, currency: c.cur,
+      total_amount: c.total, settled_amount: c.settled, gap: c.gap, note: c.note,
+      sub_account_id: c.sub, sub_account_name: subById[c.sub].name,
+      business_line: c.bl, contract_type: c.ct, sign_date: c.sign,
+      installments: c.plan.map((p) => {
+        const gap = r2(p[2] - p[3]);
+        return { seq: p[0], due_date: p[1], due_amount: r2(p[2]), settled_amount: r2(p[3]), gap,
+          status: gap <= 0 ? "settled" : p[3] > 0 ? "partial" : "pending" };
+      }),
+    };
+  }
+
+  function txnMatches(txnId) {
+    const t = TXNS.find((x) => x.id === txnId);
+    if (!t) return [];
+    return CONTRACTS.filter((c) => c.cur === t.currency && c.dir === (t.type === "income" ? "receivable" : "payable"))
+      .flatMap((c) => c.plan.filter((p) => r2(p[2] - p[3]) > 0).map((p) => ({
+        contract_id: c.id, installment_id: c.id * 100 + p[0], contract_no: c.no, seq: p[0],
+        direction: c.dir, counterparty: c.party, due_amount: r2(p[2]), currency: c.cur,
+        gap: r2(p[2] - p[3]), due_date: p[1],
+        score: c.party === t.counterparty ? 96 : 74,
+        reason: c.party === t.counterparty ? "对方名称一致 · 金额与币种匹配" : "币种与方向匹配，对方名称不同，请人工确认",
+      })));
+  }
+
+  function reports(kind) {
+    const d = dashboard();
+    if (kind === "pl") {
+      const inc = CATS.filter((c) => c.kind === "income").map((c) => ({
+        name: c.name,
+        amount: r2(novTxns().filter((t) => t.type === "income" && t.category_id === c.id)
+          .reduce((s, t) => s + t.amount_hkd, 0)),
+      })).filter((l) => l.amount > 0);
+      const exp = CATS.filter((c) => c.kind === "expense").map((c) => ({
+        name: c.name,
+        amount: r2(novTxns().filter((t) => t.type === "expense" && t.category_id === c.id)
+          .reduce((s, t) => s + t.amount_hkd, 0)),
+      })).filter((l) => l.amount > 0);
+      return {
+        period: DEMO_PERIOD, adjustments: {}, adjusted_count: 0,
+        data: {
+          unit: "HKD", note: "按交易日锁汇后折算，内部转账已排除（换汇、调拨不是收入也不是支出）。",
+          income_lines: inc, expense_lines: exp,
+          total_income: d.income_hkd, total_expense: d.expense_hkd, net_profit: d.net_hkd,
+        },
+      };
+    }
+    if (kind === "bs") {
+      const cash = r2(420000 + d.net_hkd);
+      const assets = [
+        { name: "银行存款 — 汇丰 HKD", amount: r2(cash * 0.72) },
+        { name: "银行存款 — 招商永隆（CNY/USD）", amount: r2(cash * 0.28) },
+        { name: "应收账款（合同 gap 折 HKD）", amount: d.receivable_gap_hkd },
+        { name: "预付账款及押金", amount: 18900 },
+        { name: "固定资产（原值 − 折旧）", amount: 32400 },
+      ];
+      const openReimb = r2(REIMBS.filter((r) => r.status === "open").reduce((s, r) => s + r.amount_hkd, 0));
+      const liabilities = [
+        { name: "应付账款（合同 gap 折 HKD）", amount: d.payable_gap_hkd },
+        { name: "应交税费", amount: 12800 },
+        { name: "其他应付款（待付报销）", amount: openReimb },
+      ];
+      const ta = r2(assets.reduce((s, a) => s + a.amount, 0));
+      const tl = r2(liabilities.reduce((s, a) => s + a.amount, 0));
+      return {
+        period: DEMO_PERIOD, adjustments: {}, adjusted_count: 0,
+        data: { unit: "HKD", note: "简版资产负债表：只统计系统内可追溯的科目，未做审计调整。",
+          assets, total_assets: ta, liabilities, total_liabilities: tl, net_assets: r2(ta - tl) },
+      };
+    }
+    const opening = 420000;
+    const inflow = d.income_hkd, outflow = d.expense_hkd;
+    return {
+      period: DEMO_PERIOD, adjustments: {}, adjusted_count: 0,
+      data: {
+        unit: "HKD", note: "现金流量表只统计实际收付；未收未付的合同 gap 不在此表体现。",
+        opening_cash: opening, operating_inflow: inflow, operating_outflow: outflow,
+        operating_net: r2(inflow - outflow), closing_cash: r2(opening + inflow - outflow),
+        transfer_note_amount: d.transfer_hkd,
+      },
+    };
+  }
+
+  function invoices(sumFilter) {
+    let items = INVOICES;
+    if (sumFilter.date_from) items = items.filter((v) => v.invoice_date >= sumFilter.date_from);
+    if (sumFilter.date_to) items = items.filter((v) => v.invoice_date <= sumFilter.date_to);
+    if (sumFilter.direction) items = items.filter((v) => v.direction === sumFilter.direction);
+    if (sumFilter.status) items = items.filter((v) => v.status === sumFilter.status);
+    if (sumFilter.keyword) {
+      const k = sumFilter.keyword.toLowerCase();
+      items = items.filter((v) => [v.counterparty, v.invoice_no, v.note].join(" ").toLowerCase().includes(k));
+    }
+    return { total: items.length, total_amount_hkd: r2(items.reduce((s, v) => s + v.amount_hkd, 0)), items };
+  }
+
+  function invoiceSummary() {
+    const inp = INVOICES.filter((v) => v.direction === "input");
+    return {
+      input_count: inp.length,
+      input_amount_hkd: r2(inp.reduce((s, v) => s + v.amount_hkd, 0)),
+      output_count: INVOICES.filter((v) => v.direction === "output").length,
+      unused_count: INVOICES.filter((v) => v.status === "unused").length,
+    };
+  }
+
+  const reimbView = (r) => {
+    const { items, ...rest } = r;
+    return rest;
+  };
+
+  return {
+    user: { id: 1, name: "龙哥", email: "owner@vinceconsulting.hk", role: "owner", entity_id: 1 },
+    meta: {
+      user_entity: { id: 1, name: "Vince Consulting Ltd.", base_currency: "HKD" },
+      sub_accounts: SUBS,
+      bank_accounts: BANKS,
+      categories: CATS,
+      code_sets: CODE_SETS,
+    },
+    dashboard, contractsList, contractsGap, contractDetail, txnMatches, reports,
+    invoices, invoiceSummary, INVOICES, TXNS, CONTRACTS, REIMBS, FILES, FX_ROWS,
+    reimbView,
+    filesOf(kind, id) { return (FILES[kind] && FILES[kind][id]) || []; },
+  };
+})();
+
+/* ---------- 接口 mock：只回读，写一律拒绝 ---------- */
+(function patchedFetch() {
+  const nativeFetch = window.fetch ? window.fetch.bind(window) : null;
+  const json = (data, status) => new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+
+  function route(path) {
+    const [p, qs] = path.split("?");
+    const q = new URLSearchParams(qs || "");
+    const sub = q.get("sub_account_id");
+
+    if (p === "/auth/me") return D.user;
+    if (p === "/meta/bootstrap") return D.meta;
+    if (p === "/ai/capabilities") return { vision_enabled: false, ocr_enabled: false, ocr_reason: "演示版本未接入 AI 识别" };
+    if (p === "/dashboard") return D.dashboard(sub);
+    if (p === "/fx/health") return D.FX_ROWS;
+    if (p === "/fx/providers") return { enabled: true, providers: ["frankfurter", "open.er-api"], base_currency: "HKD" };
+    if (p === "/contracts/gap/view") return D.contractsGap(sub);
+    if (p === "/contracts") return D.contractsList(sub);
+    if (p === "/contracts/next-no") return { no: "HK01-CSL-SVC-2026-0003" };
+    if (p === "/transactions/next-no") return { no: "HK01-CSL-RCV-2026-0005" };
+    if (p === "/transactions") return { total: D.TXNS.length, items: D.TXNS };
+    if (p === "/reports/pl" || p === "/reports/bs" || p === "/reports/cf") return D.reports(p.split("/")[2]);
+    if (p === "/invoices/summary") {
+      const f = {};
+      ["date_from", "date_to"].forEach((k) => { if (q.get(k)) f[k] = q.get(k); });
+      return D.invoiceSummary(f);
+    }
+    if (p === "/invoices") {
+      const f = {};
+      ["date_from", "date_to", "direction", "status", "keyword"].forEach((k) => { if (q.get(k)) f[k] = q.get(k); });
+      return D.invoices(f);
+    }
+    if (p === "/reimbursements") {
+      const items = D.REIMBS.map(D.reimbView);
+      return {
+        total: items.length,
+        total_amount_hkd: Math.round(items.reduce((s, r) => s + r.amount_hkd, 0) * 100) / 100,
+        open_count: items.filter((r) => r.status === "open").length,
+        open_amount_hkd: Math.round(items.filter((r) => r.status === "open")
+          .reduce((s, r) => s + r.amount_hkd, 0) * 100) / 100,
+        items,
+      };
+    }
+
+    let m;
+    if ((m = p.match(/^\/contracts\/(\d+)\/files\/limits$/))) return { max_files: 20, max_bytes: 26214400 };
+    if ((m = p.match(/^\/contracts\/(\d+)\/files$/))) return D.filesOf("contract", Number(m[1]));
+    if ((m = p.match(/^\/contracts\/(\d+)$/))) return D.contractDetail(Number(m[1]));
+    if ((m = p.match(/^\/transactions\/(\d+)\/matches$/))) return D.txnMatches(Number(m[1]));
+    if ((m = p.match(/^\/invoices\/(\d+)\/files$/))) return D.filesOf("invoice", Number(m[1]));
+    if ((m = p.match(/^\/invoices\/(\d+)$/))) return D.INVOICES.find((v) => v.id === Number(m[1])) || null;
+    if ((m = p.match(/^\/reimbursements\/(\d+)\/files$/))) return D.filesOf("reimb", Number(m[1]));
+    if ((m = p.match(/^\/reimbursements\/(\d+)$/))) return D.REIMBS.find((r) => r.id === Number(m[1])) || null;
+    return undefined;
+  }
+
+  window.fetch = function (url, opts) {
+    const u = String(url);
+    const at = u.indexOf("/api/v1");
+    if (at < 0) return nativeFetch ? nativeFetch(url, opts) : Promise.reject(new Error("no fetch"));
+    const method = ((opts && opts.method) || "GET").toUpperCase();
+    if (method !== "GET") return Promise.resolve(json({ detail: DEMO_MSG }, 403));
+    const path = u.slice(at + 7);
+    const data = route(path);
+    if (data === undefined || data === null) return Promise.resolve(json({ detail: "演示数据中没有这个接口" }, 404));
+    return Promise.resolve(json(data, 200));
+  };
+})();
+
+/* ---------- 写操作拦截：按钮置灰 + 点击提示 ---------- */
+(function demoGuard() {
+  const BLOCK_WORDS = ["新建", "登记", "上传", "导入", "认领", "解除", "保存", "删除", "作废",
+    "标记", "微调", "同步", "改密码", "退出", "导出", "下载", "＋", "加一条", "再加", "✕", "重置密码"];
+
+  let toast = null;
+  function showToast(msg) {
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.className = "demo-toast";
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove("show"), 2000);
+  }
+  window.demoToast = showToast;
+
+  function tag() {
+    document.querySelectorAll("button").forEach((b) => {
+      if (b.dataset.demoTagged) return;
+      b.dataset.demoTagged = "1";
+      const label = (b.textContent || "").trim();
+      if (BLOCK_WORDS.some((w) => label.includes(w))) {
+        b.classList.add("demo-off");
+        b.title = "演示版本不可操作";
+        b.dataset.demoBlock = "1";
+      }
+    });
+    document.querySelectorAll("input[type=file]").forEach((i) => { i.disabled = true; });
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("button[data-demo-block]");
+    if (b) {
+      e.preventDefault();
+      e.stopPropagation();
+      showToast(DEMO_MSG);
+    }
+  }, true);
+
+  ["drop", "dragover"].forEach((ev) =>
+    document.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (ev === "drop") showToast(DEMO_MSG);
+    }, true));
+
+  const start = () => {
+    tag();
+    new MutationObserver(() => {
+      clearTimeout(start._t);
+      start._t = setTimeout(tag, 20);
+    }).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+
+const TOKEN_KEY = "ledger.token";
+let S = { token: localStorage.getItem(TOKEN_KEY) || "", user: null, meta: null, subId: "all", period: "", page: "dash",
+  // AI 能力缓存：进票据详情页只查一次，不可用就不显示「AI 识别」，绝不假装能用
+  ai: { checked: false, ocr: false, reason: "" } };
+
+const NAV = [
+  { id: "dash", ico: "◧", name: "总览", sub: "财务全景", ready: true, fn: "loadDashboard" },
+  { id: "contracts", ico: "▤", name: "合同管理", sub: "应收应付与 gap", ready: true, fn: "loadContracts" },
+  { id: "txns", ico: "⇄", name: "流水台账", sub: "导入与认领", ready: true, fn: "loadTxns" },
+  { id: "reimburse", ico: "✎", name: "报销台账", sub: "费用明细与付款闭环", ready: true, fn: "loadReimbursements" },
+  { id: "invoices", ico: "▦", name: "票据台账", sub: "进销项归档与导出", ready: true, fn: "loadInvoices" },
+  { id: "reports", ico: "▩", name: "财务报表", sub: "简版三表", ready: true, fn: "loadReports" },
+  { id: "tax", ico: "◷", name: "税务日历", sub: "只提醒不判断", ready: false, day: "V1.1" },
+];
+
+const el = (id) => document.getElementById(id);
+const money = (s) => {
+  const n = Number(s || 0);
+  return n.toLocaleString("en-HK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* 后端错误 → 人话。
+   FastAPI 的 detail 有三种形态：string / 422 的校验错误数组 / 对象。
+   数组直接塞进 Error 会变成「[object Object],[object Object]」，必须逐项解析。 */
+const ERR_FIELD = {
+  email: "邮箱", password: "密码", old_password: "原密码", new_password: "新密码",
+  name: "名称", title: "标题", note: "备注", type: "类型", status: "状态",
+  amount: "金额", amount_hkd: "港币金额", currency: "币种", rate: "汇率", rate_id: "汇率",
+  date: "日期", paid_at: "收付日期", issue_date: "开票日期", due_date: "到期日",
+  contract_id: "合同", sub_account_id: "子账户", bank_account_id: "银行账户",
+  category_id: "分类", counterparty: "往来方", body: "内容",
+};
+const ERR_TYPE = {
+  missing: "不能为空",
+  string_type: "必须是文本",
+  string_too_short: "长度不够",
+  string_too_long: "长度超限",
+  string_pattern_mismatch: "格式不正确",
+  int_parsing: "必须是整数",
+  float_parsing: "必须是数字",
+  decimal_parsing: "必须是数字",
+  decimal_max_places: "小数位过多",
+  bool_parsing: "必须是布尔值",
+  value_error: "取值不合法",
+  enum: "取值不在允许范围内",
+  greater_than: "数值太小",
+  greater_than_equal: "数值太小",
+  less_than: "数值太大",
+  less_than_equal: "数值太大",
+  date_parsing: "日期格式不正确",
+  datetime_parsing: "时间格式不正确",
+};
+function errText(detail, status) {
+  if (detail == null) return "请求失败（HTTP " + status + "）";
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    const parts = detail.map((d) => {
+      if (typeof d === "string") return d;
+      if (!d || typeof d !== "object") return String(d);
+      const loc = Array.isArray(d.loc) ? d.loc.filter((x) => !["body", "query", "path", "header"].includes(x)) : [];
+      const key = loc.length ? String(loc[loc.length - 1]) : "";
+      const label = ERR_FIELD[key] || key;
+      const msg = ERR_TYPE[d.type] || d.msg || d.message || "填写有误";
+      return label ? label + "：" + msg : msg;
+    }).filter(Boolean);
+    return parts.length ? parts.join("；") : "提交的内容有误，请检查后重试";
+  }
+  if (typeof detail === "object") return detail.msg || detail.message || "请求失败（HTTP " + status + "）";
+  return String(detail);
+}
+
+async function api(path, opts = {}) {
+  const isForm = opts.body instanceof FormData;
+  const headers = { ...(isForm ? {} : { "Content-Type": "application/json" }), ...(opts.headers || {}) };
+  if (S.token) headers.Authorization = "Bearer " + S.token;
+  const res = await fetch("/api/v1" + path, { ...opts, headers });
+  // 登录接口的 401 是「密码错」，不是「会话过期」——不能清空表单
+  if (res.status === 401 && !path.startsWith("/auth/login")) { logout(); throw new Error("登录已失效，请重新登录"); }
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  if (!res.ok) {
+    const detail = data && typeof data === "object" ? (data.detail ?? data.message) : null;
+    throw new Error(errText(detail ?? (typeof data === "string" ? data.slice(0, 200) : null), res.status));
+  }
+  return data;
+}
+
+function logout() {
+  S.token = ""; S.user = null; S.meta = null; S.ai = { checked: false, ocr: false, reason: "" };
+  localStorage.removeItem(TOKEN_KEY);
+  renderLogin();
+}
+
+/* ---------- AI 能力探测 ----------
+   设计原则：不猜、不写死。先问后端能不能用，不能用就把入口藏起来，
+   连「灰掉的按钮」都不给 —— 灰按钮只会让人反复点、反复失望。 */
+async function ensureAiCap() {
+  if (S.ai.checked) return S.ai;
+  try {
+    const c = await api("/ai/capabilities");
+    // 图片可以直读（vision）或能走 OCR，任一可用就显示「AI 识别」——
+    // 两条链路覆盖的文件类型不同，对使用者而言都是「能识别」。
+    S.ai = {
+      checked: true,
+      ready: !!(c.vision_enabled || c.ocr_enabled),
+      ocr: !!c.ocr_enabled,
+      vision: !!c.vision_enabled,
+      reason: c.ocr_reason || "",
+    };
+  } catch (err) {
+    S.ai = { checked: true, ready: false, ocr: false, vision: false, reason: err.message };
+  }
+  return S.ai;
+}
+
+/* ---------- 登录 ---------- */
+function renderLogin(msg) {
+  el("app").innerHTML = `
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-mark">L</div>
+        <div><h1>Ledger 财务工作台</h1><p>VINCE CONSULTING · HKD</p></div>
+      </div>
+      <div class="err ${msg ? "show" : ""}" id="loginErr">${esc(msg || "")}</div>
+      <form id="loginForm">
+        <div class="field"><label>邮箱</label><input id="email" type="text" autocomplete="username" placeholder="name@yourcompany.com" /></div>
+        <div class="field"><label>密码</label><input id="password" type="password" autocomplete="current-password" placeholder="请输入密码" /></div>
+        <button class="btn btn-p btn-block" type="submit">登录</button>
+      </form>
+      <div class="login-hint">
+        账号由管理员创建。忘记密码请联系系统管理员重置。
+      </div>
+    </div>
+  </div>`;
+
+  el("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button");
+    const email = el("email").value.trim();
+    const pwd = el("password").value;
+    const showErr = (m) => { el("loginErr").textContent = m; el("loginErr").classList.add("show"); };
+    el("loginErr").classList.remove("show");
+    if (!email) { showErr("请填写邮箱"); el("email").focus(); return; }
+    if (!pwd) { showErr("请填写密码"); el("password").focus(); return; }
+    btn.disabled = true; btn.textContent = "登录中…";
+    try {
+      const data = await api("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password: pwd }),
+      });
+      S.token = data.access_token;
+      localStorage.setItem(TOKEN_KEY, S.token);
+      await boot();
+    } catch (err) {
+      btn.disabled = false; btn.textContent = "登录";
+      showErr(err.message);
+      el("password").select();
+    }
+  });
+}
+
+/* ---------- 主框架 ---------- */
+function renderShell() {
+  const subs = S.meta.sub_accounts.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  el("app").innerHTML = `
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">L</div><div><div class="brand-name">Ledger 财务工作台</div><div class="brand-sub">FINANCE WORKSPACE</div></div></div>
+      <div class="nav-label">工作台</div>
+      <div class="nav" id="nav"></div>
+      <div class="sidebar-bottom">
+        <div class="ent"><div class="ent-name">${esc(S.meta.user_entity ? S.meta.user_entity.name : "—")}</div><div class="ent-sub">香港 · 本位币 ${esc(S.meta.user_entity ? S.meta.user_entity.base_currency : "HKD")} · 多业务账户</div></div>
+        <div class="who"><span class="avatar">${esc((S.user.name || "?")[0])}</span><span>${esc(S.user.name)} · ${roleName(S.user.role)}</span></div>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <div class="crumb"><b id="crumbTitle">总览</b> · <span id="crumbSub">财务全景</span></div>
+        <div class="switches">
+          <div class="demo-pill"><i></i>静态演示 · 示例数据 · 不可编辑</div>
+          <div class="sw-switch"><label>业务账户</label>
+            <select id="subSel"><option value="all">全部业务</option>${subs}</select>
+          </div>
+        </div>
+      </div>
+      <div class="page" id="page"><div class="loading">加载中…</div></div>
+    </div>
+  </div>`;
+
+  const navList = NAV.filter((n) => !n.roles || (S.user && n.roles.includes(S.user.role)));
+  if (!navList.some((n) => n.id === S.page)) S.page = "dash";
+  el("nav").innerHTML = navList.map(
+    (n) => `<button data-page="${n.id}" class="${S.page === n.id ? "active" : ""}">
+      <span class="ico">${n.ico}</span>${n.name}${n.ready ? "" : `<span class="soon">${n.day}</span>`}
+    </button>`
+  ).join("");
+
+  el("nav").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-page]");
+    if (!b) return;
+    S.page = b.dataset.page;
+    document.querySelectorAll("#nav button").forEach((x) => x.classList.toggle("active", x === b));
+    route();
+  });
+  el("subSel").addEventListener("change", (e) => { S.subId = e.target.value; route(); });
+  route();
+}
+
+function openPasswordDialog() {
+  el("page").insertAdjacentHTML("beforeend", `
+    <div id="pwModal" style="position:fixed;inset:0;background:rgba(20,30,26,.35);display:grid;place-items:center;z-index:20">
+      <div class="panel" style="width:min(420px,92vw)">
+        <div style="display:flex;align-items:center"><h3 style="margin:0">修改登录密码</h3><button class="btn" id="closePw" style="margin-left:auto">关闭</button></div>
+        <div class="sub">登录名 ${esc(S.user.email)} · 密码至少 8 位。系统没有「忘记密码」入口，忘记后只能由管理员改库。</div>
+        <form id="pwForm">
+          <div class="field"><label>原密码</label><input id="pwOld" type="password" autocomplete="current-password" /></div>
+          <div class="field"><label>新密码</label><input id="pwNew" type="password" autocomplete="new-password" /></div>
+          <div class="field"><label>确认新密码</label><input id="pwNew2" type="password" autocomplete="new-password" /></div>
+          <div class="err" id="pwErr"></div>
+          <button class="btn btn-p" type="submit" style="width:100%">保存新密码</button>
+        </form>
+      </div>
+    </div>`);
+  el("closePw").addEventListener("click", () => el("pwModal").remove());
+  el("pwOld").focus();
+  el("pwForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const err = el("pwErr");
+    err.classList.remove("show");
+    const oldPw = el("pwOld").value;
+    const newPw = el("pwNew").value;
+    if (newPw.length < 8) { err.textContent = "新密码至少 8 位"; err.classList.add("show"); return; }
+    if (newPw !== el("pwNew2").value) { err.textContent = "两次输入的新密码不一致"; err.classList.add("show"); return; }
+    const btn = ev.target.querySelector("button[type=submit]");
+    btn.disabled = true;
+    try {
+      await api("/auth/password", { method:"POST", body:JSON.stringify({ old_password: oldPw, new_password: newPw }) });
+      el("pwModal").remove();
+      alert("密码已修改，请用新密码重新登录");
+      logout();
+    } catch (e2) {
+      btn.disabled = false;
+      err.textContent = e2.message; err.classList.add("show");
+    }
+  });
+}
+
+function roleName(r) { return { owner: "老板", finance: "财务", accountant: "会计师" }[r] || r; }
+
+function route() {
+  const nav = NAV.find((n) => n.id === S.page) || NAV[0];
+  el("crumbTitle").textContent = nav.name;
+  el("crumbSub").textContent = nav.sub;
+  if (nav.ready && nav.fn && typeof window[nav.fn] === "function") window[nav.fn]();
+  else if (nav.ready) loadDashboard();
+  else renderSoon(nav);
+}
+
+function renderSoon(nav) {
+  el("page").innerHTML = `
+    <div class="soon-panel">
+      <h3>${esc(nav.name)} · 开发中</h3>
+      <p>${esc(nav.sub)}。这一块排在交付计划的 <b>${esc(nav.day)}</b>，接口和数据表已经预留，界面随后接上。</p>
+      <div class="plan">这块排在后续版本，现有台账与报表不受影响</div>
+    </div>`;
+}
+
+/* ---------- 总览 ---------- */
+async function loadDashboard() {
+  el("page").innerHTML = `<div class="loading">读取数据…</div>`;
+  const q = new URLSearchParams();
+  if (S.period) q.set("period", S.period);
+  if (S.subId !== "all") q.set("sub_account_id", S.subId);
+  let d;
+  try {
+    d = await api("/dashboard?" + q.toString());
+  } catch (err) {
+    el("page").innerHTML = `<div class="soon-panel"><h3>读取失败</h3><p>${esc(err.message)}</p></div>`;
+    return;
+  }
+
+  const subName = S.subId === "all" ? "全部业务" : (S.meta.sub_accounts.find((s) => String(s.id) === S.subId) || {}).name;
+  const maxBar = Math.max(1, ...d.by_sub_account.map((s) => Math.max(Number(s.income_hkd), Number(s.expense_hkd))));
+  const todo = d.pending_txn_count + d.overdue.length;
+
+  el("page").innerHTML = `
+  <div class="hero">
+    <div>
+      <h1>${esc(subName)} · ${esc(d.period)} 财务全景</h1>
+      <p>内部转账 ${money(d.transfer_hkd)} HKD 已排除在收支之外（换汇、调拨不是收入也不是支出）。</p>
+    </div>
+    <div class="hz">本位币 HKD · 已锁汇</div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="t">本期收入</div><div class="v up">${money(d.income_hkd)}</div><div class="s">HKD · 不含内部转账</div></div>
+    <div class="card"><div class="t">本期支出</div><div class="v down">${money(d.expense_hkd)}</div><div class="s">HKD · 含采购与费用</div></div>
+    <div class="card"><div class="t">本期净额</div><div class="v">${money(d.net_hkd)}</div><div class="s">收入 − 支出</div></div>
+    <div class="card warn"><div class="t">还有什么没搞定</div><div class="v">${todo}</div><div class="s">待认领流水 ${d.pending_txn_count} · 逾期期次 ${d.overdue.length}</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>逾期未结期次</h3>
+      <div class="sub">按合同分期计划对比实际到账，金额为原币，未折算避免误读</div>
+      ${d.overdue.length ? `<table>
+        <thead><tr><th>合同号</th><th>对方</th><th>期次</th><th>应收/付日</th><th class="num">差额</th><th>状态</th></tr></thead>
+        <tbody>${d.overdue.map((o) => `
+          <tr>
+            <td>${esc(o.contract_no)}</td>
+            <td>${esc(o.counterparty)}</td>
+            <td>第 ${o.seq} 期</td>
+            <td>${esc(o.due_date)}</td>
+            <td class="num">${money(o.gap)} ${esc(o.currency)}</td>
+            <td><span class="tag t-red">逾期 ${o.days_overdue} 天</span></td>
+          </tr>`).join("")}</tbody>
+      </table>` : `<div class="empty">没有逾期期次，账是干净的</div>`}
+    </div>
+
+    <div class="panel">
+      <h3>合同 gap</h3>
+      <div class="sub">合同金额 − 已结算，按币种分别折算，不跨币种相加</div>
+      <div class="mini">
+        <div class="m"><div class="k">应收未收（HKD）</div><div class="v up">${money(d.receivable_gap_hkd)}</div></div>
+        <div class="m"><div class="k">应付未付（HKD）</div><div class="v down">${money(d.payable_gap_hkd)}</div></div>
+      </div>
+      ${d.gap_detail && d.gap_detail.length ? `<table style="margin-top:11px">
+        <thead><tr><th>币种</th><th>方向</th><th class="num">原币差额</th><th class="num">折合 HKD</th></tr></thead>
+        <tbody>${d.gap_detail.map((g) => `
+          <tr>
+            <td>${esc(g.currency)}</td>
+            <td><span class="tag ${g.direction === "receivable" ? "t-green" : "t-blue"}">${g.direction === "receivable" ? "应收" : "应付"}</span></td>
+            <td class="num">${money(g.gap)}</td>
+            <td class="num">${money(g.gap_hkd)}</td>
+          </tr>`).join("")}</tbody>
+      </table>` : ""}
+      <div style="font-size:10px;color:var(--muted);margin-top:9px;line-height:1.6">${esc(d.gap_rate_note || "")}</div>
+      <h3 style="margin-top:18px">按业务账户</h3>
+      <div class="sub">本期收入 / 支出对比（HKD）</div>
+      <table>
+        <thead><tr><th>业务</th><th class="num">收入</th><th class="num">支出</th><th>占比</th></tr></thead>
+        <tbody>${d.by_sub_account.map((s) => `
+          <tr>
+            <td>${esc(s.name)}</td>
+            <td class="num up">${money(s.income_hkd)}</td>
+            <td class="num down">${money(s.expense_hkd)}</td>
+            <td><div class="bar"><i style="width:${Math.round((Number(s.income_hkd) / maxBar) * 100)}%"></i></div></td>
+          </tr>`).join("")}</tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:13px">
+    <h3>汇率（实时）<span id="fxBadge"></span></h3>
+    <div class="sub">入账按交易日锁汇，历史金额不随汇率变动；这里显示的是各币种当前可用的最新价</div>
+    <div id="fxPanel"><div class="loading">读取汇率…</div></div>
+  </div>
+
+  <div class="panel" style="margin-top:13px">
+    <h3>口径说明</h3>
+    <div class="sub">这几条是刻意的，不是漏做</div>
+    <div class="hint" style="font-size:11.5px;color:var(--muted);line-height:1.9">
+      · 汇率在交易发生时锁定，之后改汇率不影响历史金额<br>
+      · 内部转账（账户间换汇、调拨）不计入收支汇总<br>
+      · 合同 gap 按分期计划逐期对比，逾期清单只列未结清且已过到期日的期次<br>
+      · 税务日期只做提醒，不构成税务意见
+    </div>
+  </div>`;
+  loadFxPanel();
+}
+
+/* ---------- 汇率面板 ---------- */
+const FX_TIER = {
+  manual: `<span class="tag t-green">手工</span>`,
+  api: `<span class="tag t-blue">实时</span>`,
+  stale: `<span class="tag t-red">待更新</span>`,
+  missing: `<span class="tag t-red">缺汇率</span>`,
+};
+
+async function loadFxPanel() {
+  const box = el("fxPanel");
+  if (!box) return;
+  let rows, prov;
+  try {
+    [rows, prov] = await Promise.all([api("/fx/health"), api("/fx/providers")]);
+  } catch (err) {
+    box.innerHTML = `<div class="empty">汇率状态读取失败：${esc(err.message)}</div>`;
+    return;
+  }
+  const badge = el("fxBadge");
+  if (badge) {
+    badge.innerHTML = prov.enabled
+      ? `<span class="tag t-green" style="margin-left:8px">实时已开 · ${esc((prov.providers || []).join(" → "))}</span>`
+      : `<span class="tag t-red" style="margin-left:8px">实时已关（仅用库内汇率）</span>`;
+  }
+
+  const bad = rows.filter((r) => r.status !== "ok").length;
+  box.innerHTML = `
+    <table>
+      <thead><tr><th>币种</th><th class="num">→ ${esc(prov.base_currency)}</th><th>生效日</th><th>来源</th><th>状态</th></tr></thead>
+      <tbody>${rows.map((r) => `
+        <tr>
+          <td>${esc(r.currency)}</td>
+          <td class="num">${r.rate ? Number(r.rate).toFixed(6) : "—"}</td>
+          <td>${esc(r.effective_date || "—")}</td>
+          <td style="font-size:11px;color:var(--muted)">${esc(r.source || "—")}</td>
+          <td>${
+            r.status === "missing" ? FX_TIER.missing
+            : r.status === "stale" ? `${FX_TIER.stale} <span style="font-size:10px;color:var(--muted)">${r.stale_days} 天前</span>`
+            : (String(r.source).startsWith("manual") ? FX_TIER.manual : FX_TIER.api)
+          }</td>
+        </tr>`).join("")}</tbody>
+    </table>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap">
+      ${canWrite() && prov.enabled
+        ? `<button class="btn ghost" id="fxSyncBtn" onclick="syncFx()">立即同步汇率</button>`
+        : ""}
+      <span style="font-size:10px;color:var(--muted);line-height:1.6">
+        ${bad ? `有 ${bad} 个币种需要关注；` : "全部币种新鲜；"}汇率每天 02:00 自动同步，
+        手工录入的汇率优先于机器价，缺汇率的币种不会按 1:1 折算。
+      </span>
+    </div>`;
+}
+
+async function syncFx() {
+  const btn = el("fxSyncBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "同步中…"; }
+  try {
+    const r = await api("/fx/sync", { method: "POST", body: JSON.stringify({ cross_check: true }) });
+    const msg = `同步 ${r.synced.length} 个币种${r.failed.length ? `，失败 ${r.failed.length} 个` : ""}`;
+    if (r.warnings && r.warnings.length) alert(msg + "\n\n" + r.warnings.join("\n"));
+    await loadFxPanel();
+  } catch (err) {
+    alert("同步失败：" + err.message);
+    if (btn) { btn.disabled = false; btn.textContent = "立即同步汇率"; }
+  }
+}
+
+/* ---------- 合同管理 ---------- */
+const canWrite = () => S.user && ["owner", "finance"].includes(S.user.role);
+const dirTag = (d) => d === "receivable"
+  ? `<span class="tag t-green">应收</span>` : `<span class="tag t-blue">应付</span>`;
+
+async function loadContracts() {
+  el("page").innerHTML = `<div class="loading">读取合同…</div>`;
+  const q = new URLSearchParams();
+  if (S.subId !== "all") q.set("sub_account_id", S.subId);
+  let list, gap;
+  try {
+    [list, gap] = await Promise.all([
+      api("/contracts?" + q.toString()),
+      api("/contracts/gap/view?" + q.toString()),
+    ]);
+  } catch (err) {
+    el("page").innerHTML = `<div class="soon-panel"><h3>读取失败</h3><p>${esc(err.message)}</p></div>`;
+    return;
+  }
+
+  const gapRows = (gap.items || []).map((g) => `
+    <tr>
+      <td>${esc(g.currency)}</td>
+      <td>${dirTag(g.direction)}</td>
+      <td class="num">${money(g.total)}</td>
+      <td class="num">${money(g.settled)}</td>
+      <td class="num"><b>${money(g.gap)}</b></td>
+      <td class="num">${money(g.gap_hkd)}</td>
+    </tr>`).join("");
+
+  el("page").innerHTML = `
+  <div class="hero">
+    <div>
+      <h1>合同管理 · 应收应付基准</h1>
+      <p>gap = 合同总额 − 已结算；已结算由流水认领累加，界面不手工改。一词多期、合同号关联。</p>
+    </div>
+    ${canWrite() ? `<button class="btn btn-p" id="newContract" style="margin-left:auto">＋ 新建合同</button>
+    <button class="btn" id="uploadContract" style="background:#fff;margin-left:8px">↑ 上传合同</button>
+    <input type="file" id="uploadContractInput" hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx" />` : ""}
+  </div>
+
+  <div class="panel" style="margin-top:13px">
+    <h3>gap 汇总（按方向 × 币种）</h3>
+    <div class="sub">不跨币种直接相加，各币种按最新有效汇率折 HKD</div>
+    ${gapRows ? `<table>
+      <thead><tr><th>币种</th><th>方向</th><th class="num">合同总额</th><th class="num">已结算</th><th class="num">差额</th><th class="num">折合 HKD</th></tr></thead>
+      <tbody>${gapRows}</tbody></table>` : `<div class="empty">暂无合同</div>`}
+    <div style="font-size:10px;color:var(--muted);margin-top:9px">${esc(gap.note || "")}</div>
+  </div>
+
+  <div class="panel" style="margin-top:13px">
+    <h3>合同列表 <span style="font-size:11px;color:var(--muted);font-weight:400">共 ${list.total} 份</span></h3>
+    <table style="margin-top:8px">
+      <thead><tr><th>合同号</th><th>对方</th><th>方向</th><th>业务</th><th class="num">总额</th><th class="num">已结</th><th>执行</th><th class="num">gap</th><th>原件</th><th></th></tr></thead>
+      <tbody>${(list.items || []).map((c) => {
+        const pct = Number(c.total_amount) > 0 ? Math.min(100, Math.round(Number(c.settled_amount) / Number(c.total_amount) * 100)) : 0;
+        return `<tr>
+          <td><b>${esc(c.contract_no)}</b>
+            ${c.business_line ? `<div style="margin-top:3px">${codeTag("business_line", c.business_line)} ${codeTag("contract_type", c.contract_type)}</div>` : ""}</td>
+          <td>${esc(c.counterparty)}</td>
+          <td>${dirTag(c.direction)}</td>
+          <td>${esc(c.sub_account_name || "—")}</td>
+          <td class="num">${money(c.total_amount)} ${esc(c.currency)}</td>
+          <td class="num">${money(c.settled_amount)}</td>
+          <td><div class="bar"><i style="width:${pct}%"></i></div><span style="font-size:9px;color:var(--muted)">${pct}%</span></td>
+          <td class="num"><b>${money(c.gap)}</b></td>
+          <td>${c.file_count > 0
+            ? `<button class="btn" data-upload="${c.id}" title="已传 ${c.file_count} 个原件，点击继续上传" style="padding:2px 9px;font-size:11px">${c.file_count}</button>`
+            : (canWrite()
+              ? `<button class="btn" data-upload="${c.id}" title="还没传合同原件，点击上传" style="padding:2px 9px;font-size:11px;color:#b3402f">＋</button>`
+              : `<span style="color:#aab2ad;font-size:11px">—</span>`)}</td>
+          <td><button class="btn" data-detail="${c.id}" style="padding:4px 9px;font-size:11px">明细</button></td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table>
+    <input type="file" id="listFileInput" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.xls,.xlsx,.zip,.rar" />
+    <div style="font-size:10px;color:var(--muted);margin-top:9px">原件列显示已上传数量，点击数字可直接补传；红色「＋」表示还没传原件</div>
+  </div>`;
+
+  if (canWrite()) el("newContract").addEventListener("click", () => openContractForm());
+  if (canWrite()) {
+    el("uploadContract").addEventListener("click", () => el("uploadContractInput").click());
+    el("uploadContractInput").addEventListener("change", (e) => {
+      const f = (e.target.files || [])[0];
+      e.target.value = "";
+      if (!f) return;
+      const allowed = [".pdf", ".jpg", ".jpeg", ".png", ".webp", ".heic", ".doc", ".docx"];
+      const dot = f.name.lastIndexOf(".");
+      const ext = dot >= 0 ? f.name.slice(dot).toLowerCase() : "";
+      if (!allowed.includes(ext)) {
+        alert(`不支持的格式${ext ? " " + ext : ""}。可上传：PDF、图片（jpg/png/webp/heic）、Word（doc/docx）。`);
+        return;
+      }
+      if (f.size === 0) { alert("这个文件是空的，换一个试试。"); return; }
+      if (f.size > 25 * 1024 * 1024) { alert(`文件 ${(f.size / 1048576).toFixed(1)}MB，超过 25MB 上限。`); return; }
+      openContractForm(f);
+    });
+  }
+  el("page").querySelectorAll("[data-detail]").forEach((b) =>
+    b.addEventListener("click", () => openContractDetail(Number(b.dataset.detail)))
+  );
+  el("page").querySelectorAll("[data-upload]").forEach((b) =>
+    b.addEventListener("click", () => {
+      listUploadContractId = Number(b.dataset.upload);
+      el("listFileInput").click();
+    })
+  );
+  const lfi = el("listFileInput");
+  if (lfi) lfi.addEventListener("change", async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length) await uploadFromList(listUploadContractId, files);
+  });
+}
+
+async function openContractDetail(id) {
+  let c;
+  try { c = await api("/contracts/" + id); }
+  catch (err) { return alert(err.message); }
+  const rows = (c.installments || []).map((i) => {
+    const st = i.status === "settled" ? `<span class="tag t-green">已结清</span>`
+      : Number(i.gap) > 0 ? `<span class="tag t-amber">待结</span>` : `<span class="tag t-gray">${esc(i.status)}</span>`;
+    return `<tr>
+      <td>第 ${i.seq} 期</td>
+      <td>${esc(i.due_date)}</td>
+      <td class="num">${money(i.due_amount)}</td>
+      <td class="num">${money(i.settled_amount)}</td>
+      <td class="num">${money(i.gap)}</td>
+      <td>${st}</td>
+    </tr>`;
+  }).join("");
+
+  el("page").innerHTML = `
+  <div class="hero"><div><h1>${esc(c.contract_no)}</h1><p>${esc(c.counterparty)} · ${dirTag(c.direction).replace(/<[^>]+>/g,"")} ${esc(c.currency)} · 总额 ${money(c.total_amount)}</p></div>
+    ${canWrite() ? `<button class="btn" id="heroUpload" style="margin-left:auto;background:#fff">＋ 上传原件</button>` : ""}
+    <button class="btn" id="backContracts" style="margin-left:${canWrite() ? "8px" : "auto"};background:#fff">← 返回</button></div>
+
+  <div class="panel" style="margin-top:13px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <h3 style="margin:0">合同原件</h3>
+      <span id="fileMeta" style="font-size:11px;color:var(--muted)"></span>
+      ${canWrite() ? `<button class="btn btn-p" id="uploadBtn" style="margin-left:auto">＋ 上传</button>
+      <input type="file" id="fileInput" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.xls,.xlsx,.zip,.rar" />` : ""}
+    </div>
+    <div id="dropZone" style="margin-top:11px;border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;font-size:12px;color:var(--muted);background:#fbfcfa;cursor:${canWrite() ? "pointer" : "default"}">
+      ${canWrite()
+        ? "把合同 PDF / 扫描件拖到这里，或点右上「上传」。支持 PDF、图片、Word、Excel、压缩包，单个 ≤ 25MB，可一次多选。"
+        : "只读：可查看与下载合同原件。"}
+    </div>
+    <div id="fileList" style="margin-top:4px"></div>
+  </div>
+
+  <div class="panel" style="margin-top:13px">
+    <h3>分期计划 <span style="font-size:11px;color:var(--muted);font-weight:400">已结 ${money(c.settled_amount)} / gap ${money(c.gap)}</span></h3>
+    <table style="margin-top:8px">
+      <thead><tr><th>期次</th><th>到期日</th><th class="num">应付/收</th><th class="num">已结算</th><th class="num">差额</th><th>状态</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="6" class="empty">未设置分期</td></tr>`}</tbody>
+    </table>
+    <div style="font-size:10.5px;color:var(--muted);margin-top:10px">已结算额由流水认领自动累加；如显示不符，去「流水台账」核对认领关系。</div>
+  </div>`;
+  el("backContracts").addEventListener("click", loadContracts);
+
+  const openPicker = () => { if (canWrite()) el("fileInput").click(); };
+  const upBtn = el("uploadBtn");
+  if (upBtn) upBtn.addEventListener("click", openPicker);
+  const heroUp = el("heroUpload");
+  if (heroUp) heroUp.addEventListener("click", openPicker);
+  if (canWrite()) {
+    el("fileInput").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (files.length) uploadContractFiles(id, files);
+    });
+    const dz = el("dropZone");
+    dz.addEventListener("click", openPicker);
+    dz.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dz.style.background = "#eaf3de"; dz.style.borderColor = "var(--green)";
+    });
+    dz.addEventListener("dragleave", () => { dz.style.background = "#fbfcfa"; dz.style.borderColor = "var(--line)"; });
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dz.style.background = "#fbfcfa"; dz.style.borderColor = "var(--line)";
+      const files = Array.from(e.dataTransfer.files || []);
+      if (files.length) uploadContractFiles(id, files);
+    });
+  }
+  refreshContractFiles(id);
+}
+
+const FILE_ICON = { pdf: "▤", jpg: "▣", jpeg: "▣", png: "▣", webp: "▣", heic: "▣", doc: "▥", docx: "▥", xls: "▦", xlsx: "▦", zip: "▧", rar: "▧" };
+
+async function refreshContractFiles(contractId) {
+  const box = el("fileList"), meta = el("fileMeta");
+  if (!box) return;
+  let files, lim;
+  try {
+    [files, lim] = await Promise.all([
+      api(`/contracts/${contractId}/files`),
+      api(`/contracts/${contractId}/files/limits`),
+    ]);
+  } catch (err) {
+    box.innerHTML = `<div class="err show">${esc(err.message)}</div>`;
+    return;
+  }
+  if (meta) {
+    const total = files.reduce((s, f) => s + Number(f.size_bytes || 0), 0);
+    meta.textContent = files.length
+      ? `${files.length} 个文件 · 合计 ${(total / 1048576).toFixed(1)} MB`
+      : "还没有原件";
+  }
+  if (!files.length) {
+    box.innerHTML = `<div style="padding:14px 0 2px;font-size:12px;color:var(--muted)">空合同录进来之后，把签好的 PDF 或扫描件传上来存档，以后查合同点开就是原件。</div>`;
+    return;
+  }
+  box.innerHTML = `<table style="margin-top:8px">
+    <thead><tr><th></th><th>文件名</th><th class="num">大小</th><th>上传时间</th><th>操作</th></tr></thead>
+    <tbody>${files.map((f) => {
+      const ext = (f.original_name.split(".").pop() || "").toLowerCase();
+      return `<tr>
+        <td style="width:26px;color:var(--green);font-size:15px">${FILE_ICON[ext] || "▫"}</td>
+        <td style="font-size:12.5px"><b>${esc(f.original_name)}</b></td>
+        <td class="num" style="font-size:11.5px;color:var(--muted)">${esc(f.size_human)}</td>
+        <td style="font-size:11px;color:var(--muted);white-space:nowrap">${esc(String(f.created_at || "").replace("T", " ").slice(0, 16))}</td>
+        <td style="white-space:nowrap">
+          <button class="btn" data-dl="${f.id}" data-name="${esc(f.original_name)}" style="padding:4px 9px;font-size:11px">下载</button>
+          ${canWrite() ? `<button class="btn" data-del="${f.id}" data-name="${esc(f.original_name)}" style="padding:4px 9px;font-size:11px;color:#b3402f">删除</button>` : ""}
+        </td>
+      </tr>`;
+    }).join("")}</tbody>
+  </table>`;
+
+  box.querySelectorAll("[data-dl]").forEach((b) =>
+    b.addEventListener("click", () => downloadContractFile(contractId, Number(b.dataset.dl), b.dataset.name))
+  );
+  box.querySelectorAll("[data-del]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      if (!confirm(`删除「${b.dataset.name}」？\n\n只从合同页面移除，服务器上的文件会保留，误删可以找回。`)) return;
+      b.disabled = true;
+      try {
+        await api(`/contracts/${contractId}/files/${b.dataset.del}`, { method: "DELETE" });
+        await refreshContractFiles(contractId);
+      } catch (err) { alert(err.message); b.disabled = false; }
+    })
+  );
+}
+
+/* 合同列表页直接在行内上传：不用先进详情页，选完文件就传 */
+let listUploadContractId = 0;
+
+async function uploadFromList(contractId, files) {
+  const maxBytes = 25 * 1024 * 1024;
+  let done = 0, failed = [];
+  for (const f of files) {
+    if (f.size === 0) { failed.push(`${f.name}：空文件`); continue; }
+    if (f.size > maxBytes) { failed.push(`${f.name}：超过 25MB`); continue; }
+    const fd = new FormData();
+    fd.append("file", f);
+    try {
+      await api(`/contracts/${contractId}/files`, { method: "POST", body: fd });
+      done++;
+    } catch (err) {
+      failed.push(`${f.name}：${err.message}`);
+    }
+  }
+  if (failed.length) alert(`上传完成 ${done} 个，失败 ${failed.length} 个：\n\n${failed.join("\n")}`);
+  await loadContracts();
+}
+
+async function uploadContractFiles(contractId, files) {
+  const box = el("fileList");
+  const maxBytes = 25 * 1024 * 1024;
+  let done = 0, failed = [];
+  for (const f of files) {
+    if (f.size === 0) { failed.push(`${f.name}：空文件`); continue; }
+    if (f.size > maxBytes) { failed.push(`${f.name}：超过 25MB`); continue; }
+    if (box) box.innerHTML = `<div class="loading">上传中 ${done + 1}/${files.length}　${esc(f.name)}</div>`;
+    const fd = new FormData();
+    fd.append("file", f);
+    try {
+      await api(`/contracts/${contractId}/files`, { method: "POST", body: fd });
+      done++;
+    } catch (err) {
+      failed.push(`${f.name}：${err.message}`);
+    }
+  }
+  await refreshContractFiles(contractId);
+  if (failed.length) alert(`上传完成 ${done} 个，失败 ${failed.length} 个：\n\n${failed.join("\n")}`);
+}
+
+async function downloadContractFile(contractId, fileId, name) {
+  try {
+    const res = await fetch(`/api/v1/contracts/${contractId}/files/${fileId}/download`, {
+      headers: { Authorization: "Bearer " + S.token },
+    });
+    if (!res.ok) {
+      let msg = "下载失败 " + res.status;
+      try { const d = await res.json(); msg = d.detail || msg; } catch (e) {}
+      throw new Error(msg);
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name || "contract.pdf"; a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+/* ---------- 编码字典：业务线 / 合同类型 / 流水类型 ----------
+   全部从 /meta/bootstrap 的 code_sets 读，前端不硬编码任何代码值。
+   依据《合同与财务流水编码规则（A4 一页版）》V1.0。 */
+const codeList = (setName) => (S.meta && S.meta.code_sets && S.meta.code_sets[setName]) || [];
+function codeOptions(setName, placeholder) {
+  const opts = codeList(setName)
+    .map((c) => `<option value="${c.code}">${esc(c.code)} · ${esc(c.name)}</option>`)
+    .join("");
+  return (placeholder ? `<option value="">${esc(placeholder)}</option>` : "") + opts;
+}
+const codeName = (setName, code) =>
+  (codeList(setName).find((c) => c.code === code) || {}).name || "";
+function codeTag(setName, code) {
+  if (!code) return "";
+  return `<span class="tag t-blue" title="${esc(codeName(setName, code))}">${esc(code)}</span>`;
+}
+
+async function refreshContractNo() {
+  const box = el("f_no");
+  if (!box) return;
+  const bl = el("f_bl").value, ct = el("f_ct").value;
+  if (!bl || !ct) { box.value = ""; return; }
+  const year = (el("f_sign").value || "").slice(0, 4) || new Date().getFullYear();
+  try {
+    const d = await api(`/contracts/next-no?business_line=${bl}&contract_type=${ct}&year=${year}`);
+    box.value = d.no;
+  } catch (err) { box.value = ""; }
+}
+
+async function refreshTxnNo() {
+  const box = el("t_no");
+  if (!box) return;
+  const bl = el("t_bl").value, tt = el("t_tt").value;
+  if (!bl || !tt) { box.value = ""; return; }
+  const year = (el("t_date").value || "").slice(0, 4) || new Date().getFullYear();
+  try {
+    const d = await api(`/transactions/next-no?business_line=${bl}&txn_type=${tt}&year=${year}`);
+    box.value = d.no;
+  } catch (err) { box.value = ""; }
+}
+
+function openContractForm(pendingFile = null) {
+  const subs = S.meta.sub_accounts.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  const today = new Date().toISOString().slice(0, 10);
+  el("page").innerHTML = `
+  <div class="hero"><div><h1>${pendingFile ? "上传合同 · 补录信息" : "新建合同"}</h1><p>${pendingFile
+    ? "原件已选好，把合同上的关键信息填进去，保存后原件自动挂到这份合同上。"
+    : "先填合同基本信息，保存后在明细里加分期计划。"}</p></div>
+    <button class="btn" id="cancelForm" style="margin-left:auto">取消</button></div>
+  <div class="panel" style="margin-top:13px;max-width:720px">
+    <div class="err" id="formErr"></div>
+    ${pendingFile ? `<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 12px;border-radius:9px;background:#eef6ff;border:1px solid #cfe3fa;margin-bottom:13px;font-size:12px">
+      <b style="color:#185fa5">已选原件</b>
+      <span>${esc(pendingFile.name)}</span>
+      <span style="color:var(--muted)">${(pendingFile.size / 1048576).toFixed(2)} MB · 点「保存合同」后自动上传</span>
+    </div>` : ""}
+    <div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:0">
+      <div class="field"><label>业务线</label><select id="f_bl">${codeOptions("business_line")}</select></div>
+      <div class="field"><label>合同类型</label><select id="f_ct">${codeOptions("contract_type")}</select></div>
+      <div class="field" style="grid-column:1/-1"><label>合同号（按编码规则自动生成，保存时才占号）</label>
+        <input id="f_no" readonly placeholder="选择业务线与合同类型后自动生成" style="background:#f6f8f7;color:var(--muted)" /></div>
+      <div class="field"><label>对方单位</label><input id="f_party" placeholder="客户 / 供应商名称" /></div>
+      <div class="field"><label>方向</label><select id="f_dir"><option value="receivable">应收</option><option value="payable">应付</option></select></div>
+      <div class="field"><label>业务账户</label><select id="f_sub">${subs}</select></div>
+      <div class="field"><label>币种</label><select id="f_cur"><option>HKD</option><option>CNY</option><option>USD</option></select></div>
+      <div class="field"><label>合同总额</label><input id="f_total" placeholder="0.00" /></div>
+      <div class="field"><label>签订日</label><input id="f_sign" type="date" value="${today}" /></div>
+      <div class="field"><label>备注</label><input id="f_note" placeholder="选填" /></div>
+    </div>
+    <button class="btn btn-p" id="saveContract" style="margin-top:8px">保存合同</button>
+  </div>`;
+  el("cancelForm").addEventListener("click", loadContracts);
+  ["f_bl", "f_ct", "f_sign"].forEach((id) => el(id).addEventListener("change", refreshContractNo));
+  refreshContractNo();
+  el("saveContract").addEventListener("click", async () => {
+    const btn = el("saveContract");
+    btn.disabled = true;
+    const payload = {
+      // 不传 contract_no：由后端按规则取号，避免预览号过期造成冲突
+      business_line: el("f_bl").value,
+      contract_type: el("f_ct").value,
+      counterparty: el("f_party").value.trim(),
+      direction: el("f_dir").value,
+      sub_account_id: Number(el("f_sub").value),
+      currency: el("f_cur").value,
+      total_amount: el("f_total").value.trim() || "0",
+      sign_date: el("f_sign").value || null,
+      note: el("f_note").value.trim() || null,
+    };
+    try {
+      const created = await api("/contracts", { method: "POST", body: JSON.stringify(payload) });
+      if (pendingFile) {
+        // 合同已建好，接着把原件挂上去。失败不阻断：列表「原件」列可以补传。
+        try {
+          el("saveContract").textContent = "正在上传原件…";
+          const fd = new FormData();
+          fd.append("file", pendingFile);
+          await api(`/contracts/${created.id}/files`, { method: "POST", body: fd });
+          alert(`合同 ${created.contract_no} 已创建，原件已上传。`);
+        } catch (err) {
+          alert(`合同 ${created.contract_no} 已创建，但原件上传失败：\n${err.message}\n\n可以到合同列表「原件」列点「＋」重新上传。`);
+        }
+        openContractDetail(created.id);
+        return;
+      }
+      loadContracts();
+    } catch (err) {
+      btn.disabled = false;
+      el("formErr").textContent = err.message;
+      el("formErr").classList.add("show");
+    }
+  });
+}
+
+/* ---------- 流水台账 ---------- */
+let TFilter = { type: "", unlinked: false, keyword: "" };
+const typeTag = (t) => t === "income" ? `<span class="tag t-green">收入</span>`
+  : t === "expense" ? `<span class="tag t-red">支出</span>` : `<span class="tag t-gray">内部转账</span>`;
+
+async function loadTxns() {
+  el("page").innerHTML = `<div class="loading">读取流水…</div>`;
+  const q = new URLSearchParams({ size: "100" });
+  if (S.subId !== "all") q.set("sub_account_id", S.subId);
+  if (TFilter.type) q.set("type", TFilter.type);
+  if (TFilter.unlinked) q.set("unlinked", "true");
+  if (TFilter.keyword) q.set("keyword", TFilter.keyword);
+  let d;
+  try { d = await api("/transactions?" + q.toString()); }
+  catch (err) { el("page").innerHTML = `<div class="soon-panel"><h3>读取失败</h3><p>${esc(err.message)}</p></div>`; return; }
+
+  const banks = S.meta.bank_accounts;
+  el("page").innerHTML = `
+  <div class="hero">
+    <div><h1>流水台账 · ${d.total} 笔</h1><p>认领后自动累加到合同分期的已结算额；内部转账不计入收支。</p></div>
+    ${canWrite() ? `<div style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="importBtn">⇧ 导入 CSV</button><button class="btn btn-p" id="newTxnBtn">＋ 登记</button></div>` : ""}
+  </div>
+  <div class="panel" style="margin-top:13px">
+    <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center">
+      <select id="fType" style="border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px">
+        <option value="">全部类型</option><option value="income" ${TFilter.type==="income"?"selected":""}>收入</option>
+        <option value="expense" ${TFilter.type==="expense"?"selected":""}>支出</option><option value="transfer" ${TFilter.type==="transfer"?"selected":""}>内部转账</option>
+      </select>
+      <label style="font-size:12px;color:var(--muted)"><input type="checkbox" id="fUnlinked" ${TFilter.unlinked?"checked":""}/> 只看未认领</label>
+      <input id="fKw" placeholder="搜对方/摘要" value="${esc(TFilter.keyword)}" style="border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;width:160px" />
+      <button class="btn" id="fApply" style="padding:6px 12px">筛选</button>
+    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>日期</th><th>流水号</th><th>对方 / 摘要</th><th>类型</th><th>业务</th><th class="num">原币金额</th><th class="num">折 HKD</th><th>合同关联</th><th>状态</th><th></th></tr></thead>
+      <tbody>${(d.items || []).map((t) => `
+        <tr>
+          <td>${esc(t.txn_date)}</td>
+          <td style="font-size:11px;white-space:nowrap">${t.txn_no ? esc(t.txn_no) + (t.txn_type ? `<div style="margin-top:2px">${codeTag("txn_type", t.txn_type)}</div>` : "") : `<span style="color:#aab2ad">—</span>`}</td>
+          <td><b>${esc(t.counterparty || "—")}</b><div style="font-size:10px;color:var(--muted)">${esc((t.summary||"").slice(0,40))}</div></td>
+          <td>${typeTag(t.type)}</td>
+          <td>${esc(t.sub_account_name || "—")}</td>
+          <td class="num">${money(t.amount)} ${esc(t.currency)}</td>
+          <td class="num">${money(t.amount_hkd)}</td>
+          <td>${t.contract_no ? `<span class="tag t-blue">${esc(t.contract_no)} 第${t.installment_seq}期</span>` : `<span style="color:#aab2ad;font-size:11px">未认领</span>`}</td>
+          <td><span class="tag ${t.status==="matched"?"t-green":"t-amber"}">${t.status==="matched"?"已认领":"待认领"}</span></td>
+          <td>${canWrite() && t.type!=="transfer" && !t.contract_no ? `<button class="btn" data-claim="${t.id}" style="padding:4px 9px;font-size:11px">认领</button>` : canWrite() && t.contract_no ? `<button class="btn" data-unclaim="${t.id}" style="padding:4px 9px;font-size:11px">解除</button>` : ""}</td>
+        </tr>`).join("")}</tbody>
+    </table>
+    ${d.items.length===0 ? `<div class="empty">没有符合条件的流水</div>` : ""}
+  </div>`;
+
+  el("fApply").addEventListener("click", () => {
+    TFilter.type = el("fType").value;
+    TFilter.unlinked = el("fUnlinked").checked;
+    TFilter.keyword = el("fKw").value.trim();
+    loadTxns();
+  });
+  if (canWrite()) {
+    el("newTxnBtn").addEventListener("click", openTxnForm);
+    el("importBtn").addEventListener("click", openImportDialog);
+    el("page").querySelectorAll("[data-claim]").forEach((b) =>
+      b.addEventListener("click", () => openClaimDialog(Number(b.dataset.claim))));
+    el("page").querySelectorAll("[data-unclaim]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        if (!confirm("解除认领？该期次的已结算额会相应扣回。")) return;
+        try { await api(`/transactions/${b.dataset.unclaim}/unclaim`, { method:"POST", body:JSON.stringify({reason:"手工解除"}) }); loadTxns(); }
+        catch (err) { alert(err.message); }
+      }));
+  }
+}
+
+function openTxnForm() {
+  const subs = S.meta.sub_accounts.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  const banks = S.meta.bank_accounts.map((b) => `<option value="${b.id}">${esc(b.bank_name)} ${esc(b.alias||"")} · ${esc(b.currency)}</option>`).join("");
+  const cats = S.meta.categories.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  const today = new Date().toISOString().slice(0,10);
+  el("page").innerHTML = `
+  <div class="hero"><div><h1>登记流水</h1><p>金额填正数，收入/支出/内部转账分开选。交易日自动锁汇。</p></div>
+    <button class="btn" id="cancelTxn" style="margin-left:auto">取消</button></div>
+  <div class="panel" style="margin-top:13px;max-width:720px">
+    <div class="err" id="txnErr"></div>
+    <div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:0">
+      <div class="field"><label>日期</label><input id="t_date" type="date" value="${today}" /></div>
+      <div class="field"><label>类型</label><select id="t_type"><option value="income">收入</option><option value="expense">支出</option><option value="transfer">内部转账</option></select></div>
+      <div class="field"><label>对方</label><input id="t_party" placeholder="客户 / 供应商" /></div>
+      <div class="field"><label>金额</label><input id="t_amount" placeholder="0.00" /></div>
+      <div class="field"><label>币种</label><select id="t_cur"><option>HKD</option><option>CNY</option><option>USD</option></select></div>
+      <div class="field"><label>银行账户</label><select id="t_bank">${banks}</select></div>
+      <div class="field"><label>业务账户</label><select id="t_sub">${subs}</select></div>
+      <div class="field"><label>类别</label><select id="t_cat"><option value="">不分类</option>${cats}</select></div>
+      <div class="field"><label>业务线</label><select id="t_bl"><option value="">不归属（如总部共享成本）</option>${codeOptions("business_line")}</select></div>
+      <div class="field"><label>流水类型</label><select id="t_tt"><option value="">不分类</option>${codeOptions("txn_type")}</select></div>
+      <div class="field" style="grid-column:1/-1"><label>流水号（按编码规则自动生成，保存时才占号）</label>
+        <input id="t_no" readonly placeholder="选择业务线与流水类型后自动生成" style="background:#f6f8f7;color:var(--muted)" /></div>
+      <div class="field" style="grid-column:1/-1"><label>摘要</label><input id="t_summary" placeholder="选填" /></div>
+    </div>
+    <button class="btn btn-p" id="saveTxn" style="margin-top:8px">保存流水</button>
+  </div>`;
+  el("cancelTxn").addEventListener("click", loadTxns);
+  ["t_bl", "t_tt", "t_date"].forEach((id) => el(id).addEventListener("change", refreshTxnNo));
+  el("saveTxn").addEventListener("click", async () => {
+    const btn = el("saveTxn"); btn.disabled = true;
+    try {
+      await api("/transactions", { method:"POST", body:JSON.stringify({
+        sub_account_id: Number(el("t_sub").value), bank_account_id: Number(el("t_bank").value),
+        txn_date: el("t_date").value, counterparty: el("t_party").value.trim() || null,
+        summary: el("t_summary").value.trim() || null, type: el("t_type").value,
+        currency: el("t_cur").value, amount: el("t_amount").value.trim(),
+        category_id: el("t_cat").value ? Number(el("t_cat").value) : null,
+        // 编码规则字段：两项都选才取号，否则保留空号（如总部共享成本）
+        business_line: el("t_bl").value || null,
+        txn_type: el("t_tt").value || null,
+      })});
+      loadTxns();
+    } catch (err) {
+      btn.disabled = false;
+      el("txnErr").textContent = err.message; el("txnErr").classList.add("show");
+    }
+  });
+}
+
+async function openClaimDialog(txnId) {
+  el("page").insertAdjacentHTML("beforeend", `
+    <div id="claimModal" style="position:fixed;inset:0;background:rgba(20,30,26,.35);display:grid;place-items:center;z-index:20">
+      <div class="panel" style="width:min(680px,92vw);max-height:80vh;overflow:auto">
+        <div style="display:flex;align-items:center"><h3 style="margin:0">选择要认领的合同分期</h3><button class="btn" id="closeClaim" style="margin-left:auto">关闭</button></div>
+        <div class="sub">系统按对方+金额+日期算候选，最终由你确认。金额/币种/方向必须匹配。</div>
+        <div id="claimList"><div class="loading">计算候选…</div></div>
+      </div>
+    </div>`);
+  el("closeClaim").addEventListener("click", () => el("claimModal").remove());
+  let matches;
+  try { matches = await api(`/transactions/${txnId}/matches`); }
+  catch (err) { el("claimList").innerHTML = `<div class="err show">${esc(err.message)}</div>`; return; }
+  el("claimList").innerHTML = matches.length ? matches.map((m) => `
+    <div style="border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:9px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <b>${esc(m.contract_no)}</b> 第 ${m.seq} 期 ${dirTag(m.direction)}
+        <span class="tag t-gray" style="margin-left:auto">匹配度 ${m.score}</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin:6px 0">${esc(m.counterparty)} · 应付/收 ${money(m.due_amount)} ${esc(m.currency)} · 差额 ${money(m.gap)} · 到期 ${esc(m.due_date)}</div>
+      <div style="font-size:10.5px;color:var(--green)">${esc(m.reason || "")}</div>
+      <button class="btn btn-p" data-pick="${m.contract_id}|${m.installment_id}" style="margin-top:8px;padding:5px 12px;font-size:11px">认领到这一期</button>
+    </div>`).join("") : `<div class="empty">没有合适候选。请确认流水金额/方向，或先在合同管理里建对应分期。</div>`;
+  el("claimList").querySelectorAll("[data-pick]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      const [cid, iid] = b.dataset.pick.split("|");
+      b.disabled = true;
+      try {
+        await api(`/transactions/${txnId}/claim`, { method:"POST", body:JSON.stringify({ contract_id:Number(cid), installment_id:Number(iid) }) });
+        el("claimModal").remove(); loadTxns();
+      } catch (err) { b.disabled = false; alert(err.message); }
+    }));
+}
+
+function openImportDialog() {
+  const banks = S.meta.bank_accounts.map((b) => `<option value="${b.id}">${esc(b.bank_name)} ${esc(b.alias||"")} · ${esc(b.currency)}</option>`).join("");
+  el("page").insertAdjacentHTML("beforeend", `
+    <div id="impModal" style="position:fixed;inset:0;background:rgba(20,30,26,.35);display:grid;place-items:center;z-index:20">
+      <div class="panel" style="width:min(560px,92vw)">
+        <div style="display:flex;align-items:center"><h3 style="margin:0">导入汇丰 CSV</h3><button class="btn" id="closeImp" style="margin-left:auto">关闭</button></div>
+        <div class="sub">先预览再确认。按表头名解析（Deposit 在 Withdrawal 之前），跳过 B/F 余额行，日期按结单期间补年份，重复流水自动去重。</div>
+        <div class="err" id="impErr"></div>
+        <div class="field"><label>目标银行账户</label><select id="impBank">${banks}</select></div>
+        <div class="grid2" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
+          <div class="field"><label>结单起日</label><input id="impStart" type="date" /></div>
+          <div class="field"><label>结单止日（用于补年份）</label><input id="impEnd" type="date" /></div>
+        </div>
+        <div class="field"><label>CSV 文件</label><input id="impFile" type="file" accept=".csv,text/csv" style="border:1px solid var(--line);border-radius:8px;padding:8px" /></div>
+        <button class="btn btn-p" id="impPreview" style="margin-top:6px">预览</button>
+        <div id="impResult" style="margin-top:12px"></div>
+      </div>
+    </div>`);
+  el("closeImp").addEventListener("click", () => el("impModal").remove());
+  el("impPreview").addEventListener("click", async () => {
+    const f = el("impFile").files[0];
+    if (!f) { el("impErr").textContent="请选择 CSV 文件"; el("impErr").classList.add("show"); return; }
+    const btn = el("impPreview"); btn.disabled = true; btn.textContent="解析中…";
+    const q = new URLSearchParams({ bank_account_id: el("impBank").value });
+    if (el("impStart").value) q.set("period_start", el("impStart").value);
+    if (el("impEnd").value) q.set("period_end", el("impEnd").value);
+    const fd = new FormData(); fd.append("file", f);
+    try {
+      const prev = await api("/imports/preview?"+q.toString(), { method:"POST", body:fd, headers:{} });
+      el("impResult").innerHTML = `
+        <div style="background:var(--green2);border-radius:9px;padding:11px 13px;font-size:12px">
+          解析到 <b>${prev.total_rows}</b> 笔 · 跳过 ${prev.skipped.length} 行 · <span style="color:${prev.duplicate_count?"var(--amber)":"inherit"}">重复 ${prev.duplicate_count} 笔</span>
+        </div>
+        <table style="margin-top:10px"><thead><tr><th>日期</th><th>对方</th><th>类型</th><th class="num">金额</th><th>建议</th></tr></thead><tbody>
+        ${prev.rows.map(r=>`<tr><td>${esc(r.txn_date)}</td><td>${esc(r.counterparty)}</td><td>${typeTag(r.direction)}</td><td class="num">${money(r.amount)}</td><td>${r.duplicate?`<span class="tag t-amber">重复</span>`:r.suggested_contract_no?`<span class="tag t-blue">${esc(r.suggested_contract_no)} 第${r.suggested_seq}期</span>`:"—"}</td></tr>`).join("")}
+        </tbody></table>
+        <button class="btn btn-p" id="impConfirm" style="margin-top:10px">确认导入 ${prev.total_rows - prev.duplicate_count} 笔</button>`;
+      el("impConfirm").addEventListener("click", async () => {
+        const r = await api("/imports/confirm", { method:"POST", body:JSON.stringify({token:prev.token}) });
+        el("impModal").remove();
+        alert(`导入完成：${r.imported} 笔入库，${r.skipped_duplicates} 笔重复跳过`);
+        loadTxns();
+      });
+    } catch (err) {
+      btn.disabled = false; btn.textContent="预览";
+      el("impErr").textContent = err.message; el("impErr").classList.add("show");
+    }
+  });
+}
+
+/* ---------- 财务报表 ---------- */
+const RTYPES = [
+  { id: "pl", name: "利润表" }, { id: "bs", name: "资产负债表" }, { id: "cf", name: "现金流量表" }
+];
+let RType = "pl";
+
+async function loadReports() {
+  const tabs = RTYPES.map((t) => `<button class="btn ${RType===t.id?"btn-p":""}" data-rt="${t.id}" style="padding:6px 14px">${t.name}</button>`).join("");
+  el("page").innerHTML = `
+  <div class="hero">
+    <div><h1>财务报表 · 简版三表</h1><p>数字按交易日锁汇自动生成，人工微调单独留痕、不覆盖原始值。</p></div>
+    <div style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="expXlsx">⇩ 导出 Excel</button></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:13px" id="rtabs">${tabs}</div>
+  <div id="reportBody" style="margin-top:13px"><div class="loading">读取报表…</div></div>`;
+  el("rtabs").querySelectorAll("[data-rt]").forEach((b) =>
+    b.addEventListener("click", () => { RType = b.dataset.rt; loadReports(); }));
+  el("expXlsx").addEventListener("click", () => exportReport());
+  renderReportBody();
+}
+
+async function renderReportBody() {
+  const q = new URLSearchParams({ period: S.period || "" });
+  if (S.subId !== "all") q.set("sub_account_id", S.subId);
+  let r;
+  try { r = await api(`/reports/${RType}?` + q.toString()); }
+  catch (err) { el("reportBody").innerHTML = `<div class="soon-panel"><h3>读取失败</h3><p>${esc(err.message)}</p></div>`; return; }
+  const d = r.data;
+  const adj = r.adjustments || {};
+  const cell = (key, label, big=false) => {
+    const isAdj = key in adj;
+    return `<tr><td>${esc(label)}${isAdj?` <span class="tag t-amber" style="font-size:9px">微调</span>`:""}</td>
+      <td class="num" ${big?'style="font-weight:750;font-size:14px"':""}>${money(d[key])}${isAdj?`<div style="font-size:9px;color:var(--muted)">原 ${money(adj[key].original)} · ${esc(adj[key].reason)}</div>`:""}</td>
+      ${canWrite()?`<td style="width:80px"><button class="btn" data-adj="${key}" style="padding:3px 8px;font-size:10px">微调</button></td>`:""}</tr>`;
+  };
+
+  let body = "";
+  if (RType === "pl") {
+    body = `<table><thead><tr><th>收入项目</th><th class="num">金额 HKD</th>${canWrite()?"<th></th>":""}</tr></thead><tbody>
+      ${d.income_lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="num up">${money(l.amount)}</td><td></td></tr>`).join("")}
+      ${cell("total_income","收入合计",true)}</tbody></table>
+      <table style="margin-top:14px"><thead><tr><th>支出项目</th><th class="num">金额 HKD</th>${canWrite()?"<th></th>":""}</tr></thead><tbody>
+      ${d.expense_lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="num down">${money(l.amount)}</td><td></td></tr>`).join("")}
+      ${cell("total_expense","支出合计",true)}
+      ${cell("net_profit","本期净利 / 亏损",true)}</tbody></table>`;
+  } else if (RType === "bs") {
+    body = `<table><thead><tr><th>资产</th><th class="num">金额 HKD</th>${canWrite()?"<th></th>":""}</tr></thead><tbody>
+      ${d.assets.map(a=>`<tr><td>${esc(a.name)}</td><td class="num">${money(a.amount)}</td><td></td></tr>`).join("")}
+      ${cell("total_assets","资产合计",true)}</tbody></table>
+      <table style="margin-top:14px"><thead><tr><th>负债与净资产</th><th class="num">金额 HKD</th>${canWrite()?"<th></th>":""}</tr></thead><tbody>
+      ${d.liabilities.map(a=>`<tr><td>${esc(a.name)}</td><td class="num">${money(a.amount)}</td><td></td></tr>`).join("")}
+      ${cell("total_liabilities","负债合计",true)}
+      ${cell("net_assets","净资产",true)}</tbody></table>`;
+  } else {
+    body = `<table><thead><tr><th>项目</th><th class="num">金额 HKD</th>${canWrite()?"<th></th>":""}</tr></thead><tbody>
+      ${cell("opening_cash","期初现金余额")}
+      ${cell("operating_inflow","经营活动流入")}
+      ${cell("operating_outflow","经营活动流出")}
+      ${cell("operating_net","经营活动净流量",true)}
+      ${cell("closing_cash","期末现金余额",true)}
+      <tr><td>内部转账（单独列示，不计入经营）</td><td class="num">${money(d.transfer_note_amount)}</td><td></td></tr>
+      </tbody></table>`;
+  }
+
+  el("reportBody").innerHTML = `
+  <div class="panel">
+    <div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0">${RTYPES.find(t=>t.id===RType).name} · ${esc(r.period)}</h3>
+      <span class="tag t-gray" style="font-size:10px">单位 ${esc(d.unit)}</span>
+      ${r.adjusted_count?`<span class="tag t-amber" style="font-size:10px">${r.adjusted_count} 处微调</span>`:""}</div>
+    <div style="font-size:11px;color:var(--amber);background:var(--amberbg);border-radius:8px;padding:9px 11px;margin:10px 0 14px">${esc(d.note||"")}</div>
+    ${body}
+  </div>`;
+
+  if (canWrite()) el("reportBody").querySelectorAll("[data-adj]").forEach((b) =>
+    b.addEventListener("click", () => openAdjustDialog(b.dataset.adj, d[b.dataset.adj], r.period)));
+}
+
+function openAdjustDialog(cellKey, currentVal, period) {
+  el("page").insertAdjacentHTML("beforeend", `
+    <div id="adjModal" style="position:fixed;inset:0;background:rgba(20,30,26,.35);display:grid;place-items:center;z-index:20">
+      <div class="panel" style="width:min(420px,92vw)">
+        <div style="display:flex;align-items:center"><h3 style="margin:0">人工微调</h3><button class="btn" id="closeAdj" style="margin-left:auto">关闭</button></div>
+        <div class="sub">单元格 ${esc(cellKey)} · 当前 ${money(currentVal)}。原始计算值会保留，微调单独留痕。</div>
+        <div class="err" id="adjErr"></div>
+        <div class="field"><label>调整为（HKD 数字）</label><input id="adjVal" value="${esc(currentVal)}" /></div>
+        <div class="field"><label>调整原因（必填）</label><input id="adjReason" placeholder="如：与会计师核算差异" /></div>
+        <button class="btn btn-p" id="adjSave" style="margin-top:6px">保存微调</button>
+      </div>
+    </div>`);
+  el("closeAdj").addEventListener("click", () => el("adjModal").remove());
+  el("adjSave").addEventListener("click", async () => {
+    const btn = el("adjSave"); btn.disabled = true;
+    const q = new URLSearchParams({ period });
+    if (S.subId !== "all") q.set("sub_account_id", S.subId);
+    try {
+      await api(`/reports/${RType}/adjust?`+q.toString(), { method:"POST", body:JSON.stringify({
+        cell_key: cellKey, value: el("adjVal").value.trim(), reason: el("adjReason").value.trim() || "人工调整"
+      })});
+      el("adjModal").remove();
+      renderReportBody();
+    } catch (err) {
+      btn.disabled = false;
+      el("adjErr").textContent = err.message; el("adjErr").classList.add("show");
+    }
+  });
+}
+
+async function exportReport() {
+  const q = new URLSearchParams({ period: S.period || "" });
+  if (S.subId !== "all") q.set("sub_account_id", S.subId);
+  try {
+    const res = await fetch("/api/v1/reports/export/xlsx?"+q.toString(), { headers:{ Authorization:"Bearer "+S.token } });
+    if (!res.ok) throw new Error("导出失败 " + res.status);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `财务报表_${S.period||"本月"}.xlsx`; a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) { alert(err.message); }
+}
+
+/* ---------- 票据台账 ---------- */
+const INV_DIR = { input: "进项", output: "销项" };
+const INV_DOC = { invoice: "发票", receipt: "收据", credit_note: "红字/贷项", other: "其他" };
+const INV_ST = { unused: "未使用", used: "已使用", archived: "已归档" };
+const CUROPT = `<option>HKD</option><option>CNY</option><option>USD</option>`;
+const IFILTER = { date_from: "", date_to: "", direction: "", status: "", keyword: "" };
+
+const invDirTag = (d) =>
+  d === "input" ? `<span class="tag t-blue">进项</span>` : `<span class="tag t-amber">销项</span>`;
+const invStTag = (s) => ({
+  unused: `<span class="tag t-gray">未使用</span>`,
+  used: `<span class="tag t-green">已使用</span>`,
+  archived: `<span class="tag t-blue">已归档</span>`,
+}[s] || `<span class="tag">${esc(s)}</span>`);
+
+function invQuery() {
+  const q = new URLSearchParams();
+  ["date_from", "date_to", "direction", "status", "keyword"].forEach((k) => {
+    if (IFILTER[k]) q.set(k, IFILTER[k]);
+  });
+  const s = q.toString();
+  return s ? "?" + s : "";
+}
+
+/* 带鉴权的下载：附件、Excel、ZIP 都走这里。
+   文件名优先取后端 Content-Disposition 里的中文名。 */
+async function downloadAuthed(path, fallbackName) {
+  try {
+    const res = await fetch("/api/v1" + path, {
+      headers: { Authorization: "Bearer " + S.token },
+    });
+    if (!res.ok) {
+      let msg = "下载失败（HTTP " + res.status + "）";
+      try {
+        const d = await res.json();
+        msg = errText(d.detail, res.status);
+      } catch (e) { /* 非 JSON 响应，用默认提示 */ }
+      throw new Error(msg);
+    }
+    const cd = res.headers.get("Content-Disposition") || "";
+    let name = fallbackName;
+    const m = /filename\*=UTF-8''([^;]+)/i.exec(cd);
+    if (m) { try { name = decodeURIComponent(m[1]); } catch (e) { /* 保留 fallback */ } }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function loadInvoices() {
+  el("page").innerHTML = `<div class="loading">读取票据…</div>`;
+  let d, sum;
+  try {
+    const sumQ = [];
+    if (IFILTER.date_from) sumQ.push("date_from=" + IFILTER.date_from);
+    if (IFILTER.date_to) sumQ.push("date_to=" + IFILTER.date_to);
+    [d, sum] = await Promise.all([
+      api("/invoices" + invQuery()),
+      api("/invoices/summary" + (sumQ.length ? "?" + sumQ.join("&") : "")),
+    ]);
+  } catch (err) {
+    el("page").innerHTML = `<div class="soon-panel"><h3>读取失败</h3><p>${esc(err.message)}</p></div>`;
+    return;
+  }
+
+  const rows = d.items.map((i) => `<tr>
+    <td style="white-space:nowrap;font-size:11.5px">${esc(i.invoice_date)}</td>
+    <td>${invDirTag(i.direction)}</td>
+    <td style="font-size:11px;color:var(--muted)">${esc(INV_DOC[i.doc_type] || i.doc_type)}</td>
+    <td style="font-size:11.5px;font-family:ui-monospace,monospace">${i.invoice_no ? esc(i.invoice_no) : `<span style="color:#c3cac5">—</span>`}</td>
+    <td><b style="font-size:12px;color:var(--navy)">${esc(i.counterparty)}</b>
+      ${i.category_name ? `<div style="font-size:10px;color:var(--muted)">${esc(i.category_name)}</div>` : ""}</td>
+    <td style="font-size:11px;color:var(--muted)">${esc(i.currency)}</td>
+    <td class="num"><b>${money(i.amount)}</b></td>
+    <td class="num" style="color:var(--muted)">${money(i.amount_hkd)}</td>
+    <td>${invStTag(i.status)}</td>
+    <td>${i.file_count > 0
+      ? `<button class="btn" data-files="${i.id}" style="padding:2px 9px;font-size:11px">${i.file_count}</button>`
+      : `<span style="color:#c3cac5;font-size:11px">0</span>`}</td>
+    <td style="white-space:nowrap">
+      <button class="btn" data-detail="${i.id}" style="padding:4px 9px;font-size:11px">打开</button>
+    </td>
+  </tr>`).join("");
+
+  el("page").innerHTML = `
+  <div class="hero">
+    <div><h1>票据台账</h1><p>进项、销项票据统一归档，按条件筛选后一键导出清单或原件打包。</p></div>
+    <button class="btn" id="invExportX" style="margin-left:auto;background:#fff">导出 Excel</button>
+    <button class="btn" id="invExportZ" style="background:#fff;margin-left:8px">导出原件 ZIP</button>
+    ${canWrite() ? `<button class="btn" id="invUpload" style="background:#fff;margin-left:8px">↑ 上传票据</button>
+    <button class="btn btn-p" id="invNew" style="margin-left:8px">＋ 手工登记</button>
+    <input type="file" id="invNewFiles" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic" />` : ""}
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="t">进项票据</div><div class="v">${sum.input_count}</div><div class="s">收到别人开给我们的</div></div>
+    <div class="card"><div class="t">进项折合</div><div class="v">${money(sum.input_amount_hkd)}</div><div class="s">HKD</div></div>
+    <div class="card"><div class="t">销项票据</div><div class="v">${sum.output_count}</div><div class="s">我们开给客户的</div></div>
+    <div class="card warn"><div class="t">未使用</div><div class="v">${sum.unused_count}</div><div class="s">还没报销或入账</div></div>
+  </div>
+
+  <div class="panel" style="margin-top:13px">
+    <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+      <div><label style="font-size:10px;color:var(--muted);display:block;margin-bottom:3px">开票日从</label>
+        <input id="ifFrom" type="date" value="${esc(IFILTER.date_from)}" style="border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px" /></div>
+      <div><label style="font-size:10px;color:var(--muted);display:block;margin-bottom:3px">到</label>
+        <input id="ifTo" type="date" value="${esc(IFILTER.date_to)}" style="border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px" /></div>
+      <div><label style="font-size:10px;color:var(--muted);display:block;margin-bottom:3px">方向</label>
+        <select id="ifDir" style="border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px">
+          <option value="">全部</option>
+          <option value="input"${IFILTER.direction === "input" ? " selected" : ""}>进项</option>
+          <option value="output"${IFILTER.direction === "output" ? " selected" : ""}>销项</option>
+        </select></div>
+      <div><label style="font-size:10px;color:var(--muted);display:block;margin-bottom:3px">状态</label>
+        <select id="ifSt" style="border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px">
+          <option value="">全部</option>
+          ${Object.entries(INV_ST).map(([k, v]) => `<option value="${k}"${IFILTER.status === k ? " selected" : ""}>${v}</option>`).join("")}
+        </select></div>
+      <div style="flex:1;min-width:150px"><label style="font-size:10px;color:var(--muted);display:block;margin-bottom:3px">搜索</label>
+        <input id="ifKw" placeholder="对方 / 票号 / 备注" value="${esc(IFILTER.keyword)}" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px" /></div>
+      <button class="btn btn-p" id="ifGo" style="padding:7px 14px">查询</button>
+      <button class="btn" id="ifReset" style="padding:7px 12px">重置</button>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:13px">
+    <h3>票据清单 <span style="font-size:11px;color:var(--muted);font-weight:400">共 ${d.total} 张 · 折合 ${money(d.total_amount_hkd)} HKD</span></h3>
+    <table style="margin-top:9px">
+      <thead><tr><th>开票日</th><th>方向</th><th>种类</th><th>票号</th><th>对方</th><th>币种</th><th class="num">金额</th><th class="num">折合HKD</th><th>状态</th><th>附件</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="11" class="empty">这个条件下还没有票据。右上可「↑ 上传票据」（原件识别后核对保存）或「＋ 手工登记」。</td></tr>`}</tbody>
+    </table>
+  </div>`;
+
+  const go = () => {
+    IFILTER.date_from = el("ifFrom").value;
+    IFILTER.date_to = el("ifTo").value;
+    IFILTER.direction = el("ifDir").value;
+    IFILTER.status = el("ifSt").value;
+    IFILTER.keyword = el("ifKw").value.trim();
+    loadInvoices();
+  };
+  el("ifGo").addEventListener("click", go);
+  el("ifKw").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  el("ifReset").addEventListener("click", () => {
+    Object.keys(IFILTER).forEach((k) => (IFILTER[k] = ""));
+    loadInvoices();
+  });
+  el("invExportX").addEventListener("click", () =>
+    downloadAuthed("/invoices/export/xlsx" + invQuery(), "票据清单.xlsx"));
+  el("invExportZ").addEventListener("click", () => {
+    if (d.total > 500) {
+      alert(`当前筛选到 ${d.total} 张，超过单次导出上限 500 张。\n请先按月份或方向缩小范围再导出。`);
+      return;
+    }
+    downloadAuthed("/invoices/export/zip" + invQuery(), "票据原件.zip");
+  });
+  const nb = el("invNew");
+  if (nb) nb.addEventListener("click", () => openInvoiceForm());
+  // 上传路径：选完文件直接进表单，票面由 AI 先读一遍，人核对后保存
+  const ub = el("invUpload");
+  if (ub) ub.addEventListener("click", () => el("invNewFiles").click());
+  const nfi = el("invNewFiles");
+  if (nfi) nfi.addEventListener("change", (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length) openInvoiceForm(null, null, files);
+  });
+  el("page").querySelectorAll("[data-detail]").forEach((b) =>
+    b.addEventListener("click", () => openInvoiceDetail(Number(b.dataset.detail))));
+  el("page").querySelectorAll("[data-files]").forEach((b) =>
+    b.addEventListener("click", () => openInvoiceDetail(Number(b.dataset.files))));
+}
+
+function invSubOptions(cur) {
+  return S.meta.sub_accounts
+    .map((s) => `<option value="${s.id}"${Number(cur) === s.id ? " selected" : ""}>${esc(s.name)}</option>`)
+    .join("");
+}
+
+function invCatOptions(cur) {
+  const cats = (S.meta.categories || []).filter((c) => c.kind === "expense");
+  return `<option value="">不指定</option>` + cats
+    .map((c) => `<option value="${c.id}"${Number(cur) === c.id ? " selected" : ""}>${esc(c.code)} · ${esc(c.name)}</option>`)
+    .join("");
+}
+
+async function openInvoiceForm(id, sug, files) {
+  let inv = null;
+  if (id) {
+    try { inv = await api("/invoices/" + id); }
+    catch (err) { return alert(err.message); }
+  }
+  // pend = 待存档原件。「上传票据」这条路选完文件就进来，票面还没填。
+  const pend = files ? Array.from(files) : [];
+  let aiFail = "";
+
+  // 新建 + 有原件：先把第一份读成字段，省掉对着空表头手打。
+  // 识别失败不拦路 —— 原件在保存时才上传，这里只是省事。
+  if (!id && pend.length && !sug) {
+    await ensureAiCap();
+    if (S.ai.ready) {
+      el("page").innerHTML = `<div class="loading">正在识别 ${esc(pend[0].name)}…<br/>
+        <span style="font-size:11px">图片约 3 秒；PDF 要先转文字，可能要 10 秒以上。</span></div>`;
+      try { sug = await aiExtractFile(pend[0]); }
+      catch (err) { aiFail = err.message; }
+    }
+  }
+  const today = new Date().toISOString().slice(0, 10);
+
+  // sug 来自「AI 识别」：有值时以识别结果优先，因为用户点它就是为了覆盖手填
+  const f = sug && sug.fields ? sug.fields : null;
+  const use = (ai, cur, dflt = "") =>
+    (f && ai !== null && ai !== undefined && ai !== "" ? ai
+      : (cur !== null && cur !== undefined && cur !== "" ? cur : dflt));
+  const noVal = use(f && f.invoice_no, inv ? inv.invoice_no : "");
+  const dateVal = use(f && f.txn_date, inv ? inv.invoice_date : "", today);
+  const partyVal = use(f && f.merchant, inv ? inv.counterparty : "");
+  const amtVal = use(f && f.total, inv ? inv.amount : "");
+  const taxVal = use(f && f.tax_amount, inv ? inv.tax_amount : "0.00", "0.00");
+  const hl = (on) => (on ? ' style="background:#fff8e6;border-color:#f0d98c"' : "");
+  const fromAi = (v) => !!(f && v !== null && v !== undefined && v !== "");
+
+  const aiBanner = f ? `
+    <div style="margin-bottom:13px;background:#fff8e6;border:1px solid #f0d98c;border-radius:10px;padding:11px 13px;font-size:11.5px;line-height:1.8;color:#6b4d12">
+      <b>AI 识别结果已填入（把握 ${Math.round(Number(f.confidence || 0) * 100)}%）</b>
+      <div>来源：${esc(sug.file_name)}　${sug.pipeline === "vision"
+        ? "由模型直接读图识别"
+        : `先 OCR 转文字：共 ${sug.ocr ? sug.ocr.page_count : "?"} 页，本次用 ${sug.ocr ? sug.ocr.used_pages : "?"} 页、${sug.ocr ? sug.ocr.chars : "?"} 字`}</div>
+      ${sug.warnings && sug.warnings.length
+        ? `<ul style="margin:5px 0 0 16px;padding:0">${sug.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
+      <div style="margin-top:5px;font-weight:600">金额与日期务必对照原件核一遍 —— 错一个数就是错账。</div>
+    </div>` : "";
+
+  // 待存档原件：保存后自动挂到新票据上，不用再进详情页补传
+  const pendBanner = !inv && pend.length ? `
+    <div style="margin-bottom:13px;background:#f2f7f3;border:1px solid #cfe0d3;border-radius:10px;padding:11px 13px;font-size:11.5px;color:#2c5740">
+      <b>待存档原件 <span id="pendCount">${pend.length}</span> 个</b>
+      <span style="color:#5b7f66">　点「保存」时一起上传到这张票据</span>
+      <div id="pendList" style="margin-top:7px;display:flex;flex-wrap:wrap;gap:6px"></div>
+      <div style="margin-top:6px">
+        <button class="btn" id="pendAdd" style="padding:3px 10px;font-size:11px">＋ 再加原件</button>
+        <input type="file" id="pendInput" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic" />
+        <span style="margin-left:6px;color:#5b7f66">多页扫描件可以一次全选</span>
+      </div>
+    </div>` : "";
+
+  const failBanner = aiFail ? `
+    <div style="margin-bottom:13px;background:#fdf4f2;border:1px solid #f0cfc8;border-radius:10px;padding:10px 13px;font-size:11.5px;color:#8a3a2a">
+      <b>自动识别没成功</b>：${esc(aiFail)}<div style="margin-top:3px">手工填写照旧可用，原件保存时会正常存档。</div>
+    </div>` : "";
+
+  el("page").innerHTML = `
+  <div class="hero"><div><h1>${inv ? "编辑票据" : "登记票据"}</h1>
+    <p>${inv ? "改金额、币种或开票日会按新日期重新锁汇，折合 HKD 会跟着变。"
+             : (pend.length
+                ? "票面已按原件预填，逐项核对后保存 —— 原件会随单据一起存档。"
+                : "手工录入票面信息；也可以点右上「上传票据」，让原件先识别一遍。")}</p></div>
+    <button class="btn" id="cfBack" style="margin-left:auto;background:#fff">← 返回</button></div>
+
+  <div class="panel" style="margin-top:13px;max-width:760px">
+    <div class="err" id="ifErr"></div>
+    ${aiBanner}
+    ${failBanner}
+    ${pendBanner}
+    <div class="grid2" style="margin-top:0;grid-template-columns:1fr 1fr">
+      <div class="field"><label>方向</label>
+        <select id="v_dir">
+          <option value="input"${!inv || inv.direction === "input" ? " selected" : ""}>进项（收到别人开给我们的）</option>
+          <option value="output"${inv && inv.direction === "output" ? " selected" : ""}>销项（我们开给客户的）</option>
+        </select></div>
+      <div class="field"><label>票据种类</label>
+        <select id="v_doc">${Object.entries(INV_DOC).map(([k, v]) =>
+          `<option value="${k}"${inv && inv.doc_type === k ? " selected" : ""}>${v}</option>`).join("")}</select></div>
+      <div class="field"><label>票号（发票号码）</label>
+        <input id="v_no" value="${esc(noVal)}" placeholder="收据可以留空"${hl(fromAi(f && f.invoice_no))} /></div>
+      <div class="field"><label>开票日期</label>
+        <input id="v_date" type="date" value="${esc(dateVal)}"${hl(fromAi(f && f.txn_date))} /></div>
+      <div class="field" style="grid-column:1/-1"><label>对方单位</label>
+        <input id="v_party" value="${esc(partyVal)}" placeholder="供应商 / 客户名称"${hl(fromAi(f && f.merchant))} /></div>
+      <div class="field"><label>子账户</label>
+        <select id="v_sub"${inv ? " disabled" : ""}>${invSubOptions(inv ? inv.sub_account_id : (S.meta.sub_accounts[0] || {}).id)}</select>
+        ${inv ? `<div style="font-size:10px;color:var(--muted);margin-top:3px">已登记的票据不能改归属</div>` : ""}</div>
+      <div class="field"><label>费用类别</label>
+        <select id="v_cat">${invCatOptions(inv ? inv.category_id : null)}</select></div>
+      <div class="field"><label>币种</label>
+        <select id="v_cur">${CUROPT}</select></div>
+      <div class="field"><label>价税合计</label>
+        <input id="v_amt" inputmode="decimal" value="${esc(amtVal)}" placeholder="0.00"${hl(fromAi(f && f.total))} /></div>
+      <div class="field"><label>其中税额</label>
+        <input id="v_tax" inputmode="decimal" value="${esc(taxVal)}" placeholder="0.00"${hl(fromAi(f && f.tax_amount))} /></div>
+      <div class="field"><label>状态</label>
+        <select id="v_st">${Object.entries(INV_ST).map(([k, v]) =>
+          `<option value="${k}"${inv && inv.status === k ? " selected" : ""}>${v}</option>`).join("")}</select></div>
+      <div class="field" style="grid-column:1/-1"><label>备注</label>
+        <input id="v_note" value="${inv ? esc(inv.note || "") : ""}" placeholder="选填" /></div>
+    </div>
+    <div style="display:flex;gap:9px;margin-top:14px">
+      <button class="btn btn-p" id="vSave">${inv ? "保存修改"
+        : (pend.length ? `保存并上传 ${pend.length} 个原件` : "保存票据")}</button>
+      <button class="btn" id="vCancel">取消</button>
+    </div>
+  </div>`;
+  if (inv) el("v_cur").value = inv.currency;
+  // AI 认出的币种必须是下拉里有的，否则不硬塞（CUROPT 只有 HKD/CNY/USD）
+  if (f && f.currency && Array.from(el("v_cur").options).some((o) => o.value === f.currency)) {
+    el("v_cur").value = f.currency;
+    el("v_cur").style.background = "#fff8e6";
+  }
+  el("cfBack").addEventListener("click", () => (inv ? openInvoiceDetail(inv.id) : loadInvoices()));
+  el("vCancel").addEventListener("click", () => (inv ? openInvoiceDetail(inv.id) : loadInvoices()));
+
+  /* 待存档原件：只动列表 DOM，不重绘整个表单 —— 重绘会抹掉已经填好的票面字段 */
+  function renderPend() {
+    const box = el("pendList");
+    if (!box) return;
+    box.innerHTML = pend.map((f, i) => `<span class="tag t-gray" style="display:inline-flex;align-items:center;gap:6px;padding:3px 7px">
+      <span style="max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span>
+      <span style="font-size:10px;opacity:.65">${(f.size / 1024).toFixed(0)}KB</span>
+      <button class="btn" data-rmpend="${i}" title="不存这个" style="padding:0 4px;font-size:10px;line-height:1.5;color:#b3402f">✕</button>
+    </span>`).join("");
+    box.querySelectorAll("[data-rmpend]").forEach((b) => b.addEventListener("click", () => {
+      pend.splice(Number(b.dataset.rmpend), 1);
+      el("pendCount").textContent = pend.length;
+      el("vSave").textContent = pend.length ? `保存并上传 ${pend.length} 个原件` : "保存票据";
+      renderPend();
+    }));
+    const cnt = el("pendCount");
+    if (cnt) cnt.textContent = pend.length;
+  }
+  if (!inv && pend.length) {
+    renderPend();
+    el("pendAdd").addEventListener("click", () => el("pendInput").click());
+    el("pendInput").addEventListener("change", (e) => {
+      const more = Array.from(e.target.files || []);
+      e.target.value = "";
+      more.forEach((f) => pend.push(f));
+      el("vSave").textContent = `保存并上传 ${pend.length} 个原件`;
+      renderPend();
+    });
+  }
+
+  el("vSave").addEventListener("click", async () => {
+    const btn = el("vSave");
+    const errBox = el("ifErr");
+    errBox.classList.remove("show");
+    const payload = {
+      direction: el("v_dir").value,
+      doc_type: el("v_doc").value,
+      invoice_no: el("v_no").value.trim() || null,
+      invoice_date: el("v_date").value,
+      counterparty: el("v_party").value.trim(),
+      currency: el("v_cur").value,
+      amount: el("v_amt").value.trim() || "0",
+      tax_amount: el("v_tax").value.trim() || "0",
+      category_id: el("v_cat").value ? Number(el("v_cat").value) : null,
+      status: el("v_st").value,
+      note: el("v_note").value.trim() || null,
+    };
+    if (!payload.counterparty) { errBox.textContent = "对方单位填一下"; errBox.classList.add("show"); return; }
+    if (!payload.invoice_date) { errBox.textContent = "开票日期选一下"; errBox.classList.add("show"); return; }
+    if (!inv) payload.sub_account_id = Number(el("v_sub").value);
+    btn.disabled = true;
+    try {
+      const saved = inv
+        ? await api("/invoices/" + inv.id, { method: "PATCH", body: JSON.stringify(payload) })
+        : await api("/invoices", { method: "POST", body: JSON.stringify(payload) });
+
+      // 票据已经落库，原件随后补传。单个失败不回滚单据 —— 单据本身是对的，
+      // 少一张扫描件可以在详情页补，比整张重录代价小得多。
+      if (!inv && pend.length) {
+        const failed = [];
+        for (let i = 0; i < pend.length; i++) {
+          btn.textContent = `已建单，正在上传原件 ${i + 1}/${pend.length}…`;
+          const fd = new FormData();
+          fd.append("file", pend[i]);
+          try { await api(`/invoices/${saved.id}/files`, { method: "POST", body: fd }); }
+          catch (err) { failed.push(`${pend[i].name}：${err.message}`); }
+        }
+        if (failed.length) {
+          alert(`票据 ${saved.invoice_no || "#" + saved.id} 已登记，但有 ${failed.length} 个原件没传上：\n\n`
+            + failed.join("\n") + "\n\n可以到详情页「扫描件」里重新上传。");
+        }
+      }
+      openInvoiceDetail(saved.id);
+    } catch (err) {
+      btn.disabled = false;
+      errBox.textContent = err.message; errBox.classList.add("show");
+    }
+  });
+}
+
+async function openInvoiceDetail(id) {
+  let inv;
+  try { inv = await api("/invoices/" + id); }
+  catch (err) { return alert(err.message); }
+  await ensureAiCap();   // 决定要不要显示「AI 识别」，不可用就不显示
+
+  const sub = inv.sub_account_name || "";
+  el("page").innerHTML = `
+  <div class="hero">
+    <div><h1>${esc(inv.invoice_no || "票据 #" + inv.id)}</h1>
+      <p>${esc(inv.counterparty)} · ${esc(INV_DIR[inv.direction] || "")}${esc(INV_DOC[inv.doc_type] || "")} · ${esc(inv.currency)} ${money(inv.amount)}</p></div>
+    ${canWrite() ? `<button class="btn" id="ivEdit" style="margin-left:auto;background:#fff">编辑</button>
+    <button class="btn" id="ivDel" style="background:#fff;margin-left:8px;color:#b3402f">删除</button>` : ""}
+    <button class="btn" id="ivBack" style="margin-left:${canWrite() ? "8px" : "auto"};background:#fff">← 返回</button>
+  </div>
+
+  <div class="grid2" style="margin-top:13px">
+    <div class="panel">
+      <h3>票面信息</h3>
+      <table style="margin-top:6px">
+        <tbody>
+          <tr><td style="color:var(--muted);width:120px">方向 / 种类</td><td>${invDirTag(inv.direction)} ${esc(INV_DOC[inv.doc_type] || "")}</td></tr>
+          <tr><td style="color:var(--muted)">开票日期</td><td>${esc(inv.invoice_date)}</td></tr>
+          <tr><td style="color:var(--muted)">对方单位</td><td><b>${esc(inv.counterparty)}</b></td></tr>
+          <tr><td style="color:var(--muted)">子账户</td><td>${esc(sub)}</td></tr>
+          <tr><td style="color:var(--muted)">费用类别</td><td>${esc(inv.category_name || "—")}</td></tr>
+          <tr><td style="color:var(--muted)">价税合计</td><td><b>${esc(inv.currency)} ${money(inv.amount)}</b></td></tr>
+          <tr><td style="color:var(--muted)">其中税额</td><td>${money(inv.tax_amount)}</td></tr>
+          <tr><td style="color:var(--muted)">折合 HKD</td><td><b>${money(inv.amount_hkd)}</b> <span style="font-size:10px;color:var(--muted)">（按开票日锁汇）</span></td></tr>
+          <tr><td style="color:var(--muted)">状态</td><td>${invStTag(inv.status)}</td></tr>
+          ${inv.note ? `<tr><td style="color:var(--muted)">备注</td><td style="font-size:11.5px">${esc(inv.note)}</td></tr>` : ""}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <h3 style="margin:0">扫描件</h3>
+        <span id="invFileMeta" style="font-size:11px;color:var(--muted)"></span>
+        ${canWrite() ? `<button class="btn btn-p" id="invUpBtn" style="margin-left:auto">＋ 上传</button>
+        <input type="file" id="invFileInput" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic" />` : ""}
+      </div>
+      <div id="invDrop" style="margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:16px;text-align:center;font-size:11.5px;color:var(--muted);background:#fbfcfa;cursor:${canWrite() ? "pointer" : "default"}">
+        ${canWrite() ? "把发票照片 / PDF 拖进来，或点「上传」。可一次选多张（多页扫描）。"
+                     : "只读：可查看与下载扫描件。"}
+        ${S.ai.ready && canWrite() ? `<div style="margin-top:5px;color:var(--green)">上传后点文件右边的「AI 识别」，票面字段自动填好，核对后保存。</div>` : ""}
+      </div>
+      <div id="invFileList"></div>
+    </div>
+  </div>`;
+
+  el("ivBack").addEventListener("click", loadInvoices);
+  const editBtn = el("ivEdit");
+  if (editBtn) editBtn.addEventListener("click", () => openInvoiceForm(id));
+  const delBtn = el("ivDel");
+  if (delBtn) delBtn.addEventListener("click", async () => {
+    if (!confirm(`删除这张票据？\n\n票面信息和扫描件一起移除，操作会记入审计日志。`)) return;
+    try { await api("/invoices/" + id, { method: "DELETE" }); loadInvoices(); }
+    catch (err) { alert(err.message); }
+  });
+  if (canWrite()) {
+    const pick = () => el("invFileInput").click();
+    el("invUpBtn").addEventListener("click", pick);
+    el("invFileInput").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (files.length) uploadInvoiceFiles(id, files);
+    });
+    const dz = el("invDrop");
+    dz.addEventListener("click", pick);
+    dz.addEventListener("dragover", (e) => {
+      e.preventDefault(); dz.style.background = "#eaf3de"; dz.style.borderColor = "var(--green)";
+    });
+    dz.addEventListener("dragleave", () => { dz.style.background = "#fbfcfa"; dz.style.borderColor = "var(--line)"; });
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault(); dz.style.background = "#fbfcfa"; dz.style.borderColor = "var(--line)";
+      const files = Array.from(e.dataTransfer.files || []);
+      if (files.length) uploadInvoiceFiles(id, files);
+    });
+  }
+  refreshInvoiceFiles(id);
+}
+
+async function refreshInvoiceFiles(invoiceId) {
+  const box = el("invFileList"), meta = el("invFileMeta");
+  if (!box) return;
+  let files;
+  try { files = await api(`/invoices/${invoiceId}/files`); }
+  catch (err) { box.innerHTML = `<div class="err show">${esc(err.message)}</div>`; return; }
+
+  if (meta) {
+    const total = files.reduce((s, f) => s + Number(f.size_bytes || 0), 0);
+    meta.textContent = files.length
+      ? `${files.length} 个文件 · ${(total / 1048576).toFixed(1)} MB`
+      : "还没有扫描件";
+  }
+  if (!files.length) {
+    box.innerHTML = `<div style="padding:12px 0 2px;font-size:11.5px;color:var(--muted)">传上扫描件后，导出的 ZIP 里会自动带上这份票的原件。</div>`;
+    return;
+  }
+  box.innerHTML = `<table style="margin-top:6px">
+    <thead><tr><th>文件名</th><th class="num">大小</th><th></th></tr></thead>
+    <tbody>${files.map((f) => `<tr>
+      <td style="font-size:11.5px"><b>${esc(f.original_name)}</b></td>
+      <td class="num" style="font-size:11px;color:var(--muted)">${esc(f.size_human)}</td>
+      <td style="white-space:nowrap">
+        ${S.ai.ready && canWrite() ? `<button class="btn" data-ai="${f.id}" style="padding:3px 8px;font-size:11px;margin-right:4px;background:var(--green2);color:var(--green);border-color:#cfe6da">AI 识别</button>` : ""}
+        <button class="btn" data-dl="${f.id}" data-name="${esc(f.original_name)}" style="padding:3px 8px;font-size:11px">下载</button>
+        ${canWrite() ? `<button class="btn" data-rm="${f.id}" data-name="${esc(f.original_name)}" style="padding:3px 8px;font-size:11px;color:#b3402f">删除</button>` : ""}
+      </td></tr>`).join("")}</tbody>
+  </table>`;
+
+  // AI 识别：识别期间禁用按钮并显示进度，避免连点重复扣费
+  box.querySelectorAll("[data-ai]").forEach((b) =>
+    b.addEventListener("click", () => runInvoiceExtract(invoiceId, b.dataset.ai, b)));
+
+  box.querySelectorAll("[data-dl]").forEach((b) =>
+    b.addEventListener("click", () =>
+      downloadAuthed(`/invoices/${invoiceId}/files/${b.dataset.dl}/download`, b.dataset.name)));
+  box.querySelectorAll("[data-rm]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      if (!confirm(`删除「${b.dataset.name}」？\n\n只是从这张票上移除，服务器文件会保留。`)) return;
+      b.disabled = true;
+      try { await api(`/invoices/${invoiceId}/files/${b.dataset.rm}`, { method: "DELETE" }); await refreshInvoiceFiles(invoiceId); }
+      catch (err) { alert(err.message); b.disabled = false; }
+    }));
+}
+
+/* 未登记的文件先识别：不建单、不落库，服务端读完临时文件就丢。
+   「上传票据」这条路靠它把票面先填好，人核对完再保存。 */
+async function aiExtractFile(file) {
+  const fd = new FormData();
+  fd.append("file", file);
+  return await api("/ai/extract", { method: "POST", body: fd });
+}
+
+async function runInvoiceExtract(invoiceId, fileId, btn) {
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "识别中…";
+  try {
+    // 图片直读一般 1-3 秒；PDF 要先 OCR 再抽取，5-15 秒。不做前端超时，让它跑完
+    const r = await api(`/ai/invoices/${invoiceId}/files/${fileId}/extract`, { method: "POST" });
+    btn.disabled = false;
+    btn.textContent = old;
+    openInvoiceForm(invoiceId, r);
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = old;
+    alert("识别失败：\n\n" + err.message +
+      "\n\n（不影响已登记的票面信息，手工填写照旧可用）");
+  }
+}
+
+async function uploadInvoiceFiles(invoiceId, files) {
+  const box = el("invFileList");
+  const maxBytes = 25 * 1024 * 1024;
+  let done = 0;
+  const failed = [];
+  for (const f of files) {
+    if (f.size === 0) { failed.push(`${f.name}：空文件`); continue; }
+    if (f.size > maxBytes) { failed.push(`${f.name}：超过 25MB`); continue; }
+    if (box) box.innerHTML = `<div class="loading">上传中 ${done + 1}/${files.length}　${esc(f.name)}</div>`;
+    const fd = new FormData();
+    fd.append("file", f);
+    try { await api(`/invoices/${invoiceId}/files`, { method: "POST", body: fd }); done++; }
+    catch (err) { failed.push(`${f.name}：${err.message}`); }
+  }
+  await refreshInvoiceFiles(invoiceId);
+  if (failed.length) alert(`上传完成 ${done} 个，失败 ${failed.length} 个：\n\n${failed.join("\n")}`);
+}
+
+/* ---------- 报销台账 ---------- */
+const RB_ST = { open: "待付款", paid: "已付款", void: "已作废" };
+const RFILTER = { date_from: "", date_to: "", status: "", applicant: "", keyword: "" };
+let reimbItems = [];      // 新建表单里的明细草稿
+let editingItemId = 0;    // 详情页正在编辑的明细 id，0 = 新增
+
+const rbStTag = (s) => ({
+  open: `<span class="tag t-amber">待付款</span>`,
+  paid: `<span class="tag t-green">已付款</span>`,
+  void: `<span class="tag t-gray">已作废</span>`,
+}[s] || `<span class="tag">${esc(s)}</span>`);
+
+function rbQuery() {
+  const q = new URLSearchParams();
+  ["date_from", "date_to", "status", "applicant", "keyword"].forEach((k) => {
+    if (RFILTER[k]) q.set(k, RFILTER[k]);
+  });
+  const s = q.toString();
+  return s ? "?" + s : "";
+}
+
+function rbCatOptions(cur) {
+  const cats = (S.meta.categories || []).filter((c) => c.kind === "expense");
+  return `<option value="">不指定</option>` + cats
+    .map((c) => `<option value="${c.id}"${Number(cur) === c.id ? " selected" : ""}>${esc(c.code)} · ${esc(c.name)}</option>`)
+    .join("");
+}
+
+async function loadReimbursements() {
+  el("page").innerHTML = `<div class="loading">读取报销台账…</div>`;
+  let d;
+  try { d = await api("/reimbursements" + rbQuery()); }
+  catch (err) {
+    el("page").innerHTML = `<div class="soon-panel"><h3>读取失败</h3><p>${esc(err.message)}</p></div>`;
+    return;
+  }
+
+  const rows = d.items.map((r) => `<tr>
+    <td style="white-space:nowrap"><b style="font-family:ui-monospace,monospace;font-size:11.5px;color:var(--navy)">${esc(r.reimb_no)}</b></td>
+    <td style="font-size:12px">${esc(r.applicant)}</td>
+    <td style="white-space:nowrap;font-size:11.5px">${esc(r.apply_date)}</td>
+    <td style="font-size:11px;color:var(--muted)">${esc(r.currency)}</td>
+    <td class="num"><b>${money(r.total_amount)}</b></td>
+    <td class="num" style="color:var(--muted)">${money(r.amount_hkd)}</td>
+    <td class="num" style="font-size:11px;color:var(--muted)">${r.item_count}</td>
+    <td class="num" style="font-size:11px;color:var(--muted)">${r.file_count}</td>
+    <td>${rbStTag(r.status)}
+      ${r.paid_date ? `<div style="font-size:10px;color:var(--muted);margin-top:2px">${esc(r.paid_date)}</div>` : ""}</td>
+    <td style="white-space:nowrap">
+      <button class="btn" data-open="${r.id}" style="padding:4px 9px;font-size:11px">打开</button>
+    </td>
+  </tr>`).join("");
+
+  el("page").innerHTML = `
+  <div class="hero">
+    <div><h1>报销台账</h1><p>一张单对应多条费用明细，凭证随单归档；付款后可关联银行流水形成闭环。</p></div>
+    <button class="btn" id="rbExportX" style="margin-left:auto;background:#fff">导出 Excel</button>
+    <button class="btn" id="rbExportZ" style="background:#fff;margin-left:8px">导出凭证 ZIP</button>
+    ${canWrite() ? `<button class="btn" id="rbUpload" style="background:#fff;margin-left:8px">↑ 上传凭证</button>
+    <button class="btn btn-p" id="rbNew" style="margin-left:8px">＋ 手工新建</button>
+    <input type="file" id="rbNewFiles" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic" />` : ""}
+  </div>
+
+  <div class="cards">
+    <div class="card warn"><div class="t">待付款</div><div class="v">${d.open_count}</div><div class="s">张 · ${money(d.open_amount_hkd)} HKD</div></div>
+    <div class="card"><div class="t">本期单据</div><div class="v">${d.total}</div><div class="s">当前筛选条件</div></div>
+    <div class="card"><div class="t">折合合计</div><div class="v">${money(d.total_amount_hkd)}</div><div class="s">HKD</div></div>
+    <div class="card"><div class="t">本页显示</div><div class="v">${d.items.length}</div><div class="s">最多 300 条</div></div>
+  </div>
+
+  <div class="panel" style="margin-top:13px">
+    <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+      <div><label style="font-size:10px;color:var(--muted);display:block;margin-bottom:3px">申请日从</label>
+        <input id="rfFrom" type="date" value="${esc(RFILTER.date_from)}" style="border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px" /></div>
+      <div><label style="font-size:10px;color:var(--muted);display:block;margin-bottom:3px">到</label>
+        <input id="rfTo" type="date" value="${esc(RFILTER.date_to)}" style="border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px" /></div>
+      <div><label style="font-size:10px;color:var(--muted);display:block;margin-bottom:3px">状态</label>
+        <select id="rfSt" style="border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px">
+          <option value="">全部</option>
+          ${Object.entries(RB_ST).map(([k, v]) => `<option value="${k}"${RFILTER.status === k ? " selected" : ""}>${v}</option>`).join("")}
+        </select></div>
+      <div style="flex:1;min-width:150px"><label style="font-size:10px;color:var(--muted);display:block;margin-bottom:3px">搜索</label>
+        <input id="rfKw" placeholder="单号 / 报销人 / 备注" value="${esc(RFILTER.keyword)}" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px" /></div>
+      <button class="btn btn-p" id="rfGo" style="padding:7px 14px">查询</button>
+      <button class="btn" id="rfReset" style="padding:7px 12px">重置</button>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:13px">
+    <h3>报销单</h3>
+    <table style="margin-top:9px">
+      <thead><tr><th>单号</th><th>报销人</th><th>申请日</th><th>币种</th><th class="num">金额</th><th class="num">折合HKD</th><th class="num">明细</th><th class="num">凭证</th><th>状态</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="10" class="empty">还没有报销单。右上可「↑ 上传凭证」（识别后核对保存）或「＋ 手工新建」。</td></tr>`}</tbody>
+    </table>
+  </div>`;
+
+  const go = () => {
+    RFILTER.date_from = el("rfFrom").value;
+    RFILTER.date_to = el("rfTo").value;
+    RFILTER.status = el("rfSt").value;
+    RFILTER.keyword = el("rfKw").value.trim();
+    loadReimbursements();
+  };
+  el("rfGo").addEventListener("click", go);
+  el("rfKw").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  el("rfReset").addEventListener("click", () => {
+    Object.keys(RFILTER).forEach((k) => (RFILTER[k] = ""));
+    loadReimbursements();
+  });
+  el("rbExportX").addEventListener("click", () =>
+    downloadAuthed("/reimbursements/export/xlsx" + rbQuery(), "报销清单.xlsx"));
+  el("rbExportZ").addEventListener("click", () =>
+    downloadAuthed("/reimbursements/export/zip" + rbQuery(), "报销凭证.zip"));
+  const nb = el("rbNew");
+  if (nb) nb.addEventListener("click", () => openReimbForm());
+  // 上传路径：凭证先识别出金额/日期，直接铺成第一条明细
+  const ub = el("rbUpload");
+  if (ub) ub.addEventListener("click", () => el("rbNewFiles").click());
+  const nfi = el("rbNewFiles");
+  if (nfi) nfi.addEventListener("change", (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length) openReimbForm(files);
+  });
+  el("page").querySelectorAll("[data-open]").forEach((b) =>
+    b.addEventListener("click", () => openReimbDetail(Number(b.dataset.open))));
+}
+
+/* 新建报销单：单头 + 明细草稿行，一次提交 */
+async function openReimbForm(files) {
+  const today = new Date().toISOString().slice(0, 10);
+  // pend = 待存档凭证。「上传凭证」这条路选完文件就进来，明细还没填。
+  const pend = files ? Array.from(files) : [];
+  let sug = null, aiFail = "";
+
+  // 凭证先读一遍：金额和日期直接铺成第一条明细，省掉手输
+  if (pend.length) {
+    await ensureAiCap();
+    if (S.ai.ready) {
+      el("page").innerHTML = `<div class="loading">正在识别 ${esc(pend[0].name)}…<br/>
+        <span style="font-size:11px">图片约 3 秒；PDF 要先转文字，可能要 10 秒以上。</span></div>`;
+      try { sug = await aiExtractFile(pend[0]); }
+      catch (err) { aiFail = err.message; }
+    }
+  }
+  const f = sug && sug.fields ? sug.fields : null;
+  const fromAi = (v) => !!(f && v !== null && v !== undefined && v !== "");
+
+  reimbItems = [{
+    seq: 1,
+    expense_date: (f && f.txn_date) || today,
+    category_id: "",
+    amount: (f && f.total) || "",
+    note: (f && f.merchant) || "",
+  }];
+  const me = (S.user && (S.user.name || S.user.email)) || "";
+
+  const aiBanner = f ? `
+    <div style="margin-bottom:13px;background:#fff8e6;border:1px solid #f0d98c;border-radius:10px;padding:11px 13px;font-size:11.5px;line-height:1.8;color:#6b4d12">
+      <b>凭证已识别，第一条明细按票面填好（把握 ${Math.round(Number(f.confidence || 0) * 100)}%）</b>
+      <div>来源：${esc(sug.file_name)}　${sug.pipeline === "vision"
+        ? "由模型直接读图识别"
+        : `先 OCR 转文字：共 ${sug.ocr ? sug.ocr.page_count : "?"} 页`}</div>
+      ${sug.warnings && sug.warnings.length
+        ? `<ul style="margin:5px 0 0 16px;padding:0">${sug.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
+      <div style="margin-top:5px;font-weight:600">金额、日期、费用类别请对照原件核一遍；一张凭证一条明细。</div>
+    </div>` : "";
+
+  const pendBanner = pend.length ? `
+    <div style="margin-bottom:13px;background:#f2f7f3;border:1px solid #cfe0d3;border-radius:10px;padding:11px 13px;font-size:11.5px;color:#2c5740">
+      <b>待存档凭证 <span id="pendCount">${pend.length}</span> 个</b>
+      <span style="color:#5b7f66">　点「保存」时一起上传到这张报销单</span>
+      <div id="pendList" style="margin-top:7px;display:flex;flex-wrap:wrap;gap:6px"></div>
+      <div style="margin-top:6px">
+        <button class="btn" id="pendAdd" style="padding:3px 10px;font-size:11px">＋ 再加凭证</button>
+        <input type="file" id="pendInput" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic" />
+        <span style="margin-left:6px;color:#5b7f66">多个凭证可以一次全选</span>
+      </div>
+    </div>` : "";
+
+  const failBanner = aiFail ? `
+    <div style="margin-bottom:13px;background:#fdf4f2;border:1px solid #f0cfc8;border-radius:10px;padding:10px 13px;font-size:11.5px;color:#8a3a2a">
+      <b>自动识别没成功</b>：${esc(aiFail)}<div style="margin-top:3px">手工填写照旧可用，凭证保存时会正常存档。</div>
+    </div>` : "";
+
+  el("page").innerHTML = `
+  <div class="hero"><div><h1>新建报销单</h1>
+    <p>${pend.length
+      ? "凭证已按票面预填第一条明细，核对后保存 —— 凭证随单存档。"
+      : "一张单只用一个币种。总额由明细自动汇总，不用手填。"}</p></div>
+    <button class="btn" id="rbBack" style="margin-left:auto;background:#fff">← 返回</button></div>
+
+  <div class="panel" style="margin-top:13px;max-width:920px">
+    <div class="err" id="rbErr"></div>
+    ${aiBanner}
+    ${failBanner}
+    ${pendBanner}
+    <div class="grid2" style="margin-top:0;grid-template-columns:1fr 1fr 1fr">
+      <div class="field"><label>报销人</label><input id="r_app" value="${esc(me)}" placeholder="姓名" /></div>
+      <div class="field"><label>申请日期</label><input id="r_date" type="date" value="${today}" /></div>
+      <div class="field"><label>币种</label><select id="r_cur">${CUROPT}</select></div>
+      <div class="field"><label>子账户</label>
+        <select id="r_sub">${S.meta.sub_accounts.map((s, i) => `<option value="${s.id}"${i === 0 ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
+      <div class="field" style="grid-column:2/-1"><label>备注</label><input id="r_note" placeholder="选填" /></div>
+    </div>
+
+    <div style="margin-top:16px;display:flex;align-items:center;gap:10px">
+      <h3 style="margin:0;font-size:13px">费用明细</h3>
+      <span id="rTotal" style="font-size:11px;color:var(--muted)"></span>
+      <button class="btn" id="rAddRow" style="margin-left:auto;padding:5px 11px;font-size:11px">＋ 加一条</button>
+    </div>
+    <div id="rItems"></div>
+
+    <div style="display:flex;gap:9px;margin-top:16px">
+      <button class="btn btn-p" id="rSave">${pend.length ? `保存并上传 ${pend.length} 个凭证` : "保存报销单"}</button>
+      <button class="btn" id="rCancel">取消</button>
+    </div>
+  </div>`;
+
+  el("rbBack").addEventListener("click", loadReimbursements);
+  el("rCancel").addEventListener("click", loadReimbursements);
+  el("rAddRow").addEventListener("click", () => {
+    reimbItems.push({ seq: reimbItems.length + 1, expense_date: el("r_date").value || today, category_id: "", amount: "", note: "" });
+    renderReimbItems();
+  });
+
+  function renderReimbItems() {
+    const box = el("rItems");
+    box.innerHTML = `<table style="margin-top:8px">
+      <thead><tr><th style="width:36px">#</th><th style="width:150px">费用日期</th><th style="width:190px">费用类别</th><th class="num" style="width:130px">金额</th><th>说明</th><th style="width:44px"></th></tr></thead>
+      <tbody>${reimbItems.map((it, idx) => `<tr>
+        <td style="color:var(--muted);font-size:11px">${idx + 1}</td>
+        <td><input type="date" data-i="${idx}" data-k="expense_date" value="${esc(it.expense_date)}" style="width:100%;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:11.5px" /></td>
+        <td><select data-i="${idx}" data-k="category_id" style="width:100%;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:11.5px">${rbCatOptions(it.category_id)}</select></td>
+        <td><input data-i="${idx}" data-k="amount" inputmode="decimal" value="${esc(it.amount)}" placeholder="0.00" style="width:100%;text-align:right;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:11.5px" /></td>
+        <td><input data-i="${idx}" data-k="note" value="${esc(it.note || "")}" placeholder="如：客户拜访往返车费" style="width:100%;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:11.5px" /></td>
+        <td>${reimbItems.length > 1 ? `<button class="btn" data-rmrow="${idx}" style="padding:2px 7px;font-size:11px;color:#b3402f">✕</button>` : ""}</td>
+      </tr>`).join("")}</tbody>
+    </table>`;
+
+    box.querySelectorAll("input[data-k],select[data-k]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const i = Number(inp.dataset.i), k = inp.dataset.k;
+        reimbItems[i][k] = inp.value;
+        if (k === "amount") updateReimbTotal();
+      });
+      inp.addEventListener("change", () => {
+        const i = Number(inp.dataset.i), k = inp.dataset.k;
+        reimbItems[i][k] = inp.value;
+        if (k === "amount") updateReimbTotal();
+      });
+    });
+    box.querySelectorAll("[data-rmrow]").forEach((b) =>
+      b.addEventListener("click", () => {
+        reimbItems.splice(Number(b.dataset.rmrow), 1);
+        renderReimbItems();
+      }));
+    updateReimbTotal();
+  }
+
+  function updateReimbTotal() {
+    const t = reimbItems.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+    const tip = el("rTotal");
+    if (tip) tip.textContent = `${reimbItems.length} 条明细 · 合计 ${money(t)}`;
+  }
+
+  renderReimbItems();
+
+  // AI 认出的币种必须是下拉里有的，否则不硬塞
+  if (f && f.currency && Array.from(el("r_cur").options).some((o) => o.value === f.currency)) {
+    el("r_cur").value = f.currency;
+    el("r_cur").style.background = "#fff8e6";
+  }
+
+  /* 待存档凭证：只动列表 DOM，不重绘表单 —— 重绘会抹掉已填的明细 */
+  function renderPend() {
+    const box = el("pendList");
+    if (!box) return;
+    box.innerHTML = pend.map((pf, i) => `<span class="tag t-gray" style="display:inline-flex;align-items:center;gap:6px;padding:3px 7px">
+      <span style="max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(pf.name)}</span>
+      <span style="font-size:10px;opacity:.65">${(pf.size / 1024).toFixed(0)}KB</span>
+      <button class="btn" data-rmpend="${i}" title="不存这个" style="padding:0 4px;font-size:10px;line-height:1.5;color:#b3402f">✕</button>
+    </span>`).join("");
+    box.querySelectorAll("[data-rmpend]").forEach((b) => b.addEventListener("click", () => {
+      pend.splice(Number(b.dataset.rmpend), 1);
+      el("rSave").textContent = pend.length ? `保存并上传 ${pend.length} 个凭证` : "保存报销单";
+      renderPend();
+    }));
+    const cnt = el("pendCount");
+    if (cnt) cnt.textContent = pend.length;
+  }
+  if (pend.length) {
+    renderPend();
+    el("pendAdd").addEventListener("click", () => el("pendInput").click());
+    el("pendInput").addEventListener("change", (e) => {
+      const more = Array.from(e.target.files || []);
+      e.target.value = "";
+      more.forEach((pf) => pend.push(pf));
+      el("rSave").textContent = `保存并上传 ${pend.length} 个凭证`;
+      renderPend();
+    });
+  }
+
+  el("rSave").addEventListener("click", async () => {
+    const btn = el("rSave"), errBox = el("rbErr");
+    errBox.classList.remove("show");
+    const applicant = el("r_app").value.trim();
+    if (!applicant) { errBox.textContent = "报销人填一下"; errBox.classList.add("show"); return; }
+    const items = [];
+    let bad = "";
+    reimbItems.forEach((it, idx) => {
+      const amt = Number(it.amount);
+      if (!it.amount || !(amt > 0)) { bad = bad || `第 ${idx + 1} 条明细的金额要大于 0`; return; }
+      items.push({
+        seq: idx + 1,
+        expense_date: it.expense_date,
+        category_id: it.category_id ? Number(it.category_id) : null,
+        amount: String(it.amount),
+        note: (it.note || "").trim() || null,
+      });
+    });
+    if (bad) { errBox.textContent = bad; errBox.classList.add("show"); return; }
+    if (!items.length) { errBox.textContent = "至少填一条有金额的明细"; errBox.classList.add("show"); return; }
+
+    btn.disabled = true;
+    try {
+      const saved = await api("/reimbursements", {
+        method: "POST",
+        body: JSON.stringify({
+          sub_account_id: Number(el("r_sub").value),
+          applicant,
+          apply_date: el("r_date").value,
+          currency: el("r_cur").value,
+          note: el("r_note").value.trim() || null,
+          items,
+        }),
+      });
+
+      // 单据已落库，凭证随后补传。单个失败不回滚 —— 单据本身是对的，
+      // 少一张凭证可以在详情页补传，比整单重录代价小。
+      if (pend.length) {
+        const failed = [];
+        for (let i = 0; i < pend.length; i++) {
+          btn.textContent = `已建单，正在上传凭证 ${i + 1}/${pend.length}…`;
+          const fd = new FormData();
+          fd.append("file", pend[i]);
+          try { await api(`/reimbursements/${saved.id}/files`, { method: "POST", body: fd }); }
+          catch (err) { failed.push(`${pend[i].name}：${err.message}`); }
+        }
+        if (failed.length) {
+          alert(`报销单 ${saved.reimb_no || "#" + saved.id} 已建好，但有 ${failed.length} 个凭证没传上：\n\n`
+            + failed.join("\n") + "\n\n可以到详情页「凭证」里重新上传。");
+        }
+      }
+      openReimbDetail(saved.id);
+    } catch (err) {
+      btn.disabled = false;
+      errBox.textContent = err.message; errBox.classList.add("show");
+    }
+  });
+}
+
+/* 报销详情：明细增删改 + 凭证 + 标记付款 + 作废 */
+async function openReimbDetail(id) {
+  let r;
+  try { r = await api("/reimbursements/" + id); }
+  catch (err) { return alert(err.message); }
+  editingItemId = 0;
+
+  const locked = r.status !== "open";
+  const itemRows = (r.items || []).map((it) => `<tr>
+    <td style="color:var(--muted);font-size:11px">${it.seq}</td>
+    <td style="white-space:nowrap;font-size:11.5px">${esc(it.expense_date)}</td>
+    <td style="font-size:11.5px">${esc(it.category_name || "—")}</td>
+    <td class="num"><b>${money(it.amount)}</b></td>
+    <td style="font-size:11.5px;color:var(--muted)">${esc(it.note || "")}</td>
+    <td style="font-size:11px;color:var(--muted)">${it.invoice_id ? `票据 #${it.invoice_id}` : "—"}</td>
+    <td style="white-space:nowrap">${locked ? "" : `
+      <button class="btn" data-edititem="${it.id}" style="padding:3px 8px;font-size:11px">改</button>
+      <button class="btn" data-delitem="${it.id}" style="padding:3px 8px;font-size:11px;color:#b3402f">删</button>`}</td>
+  </tr>`).join("");
+
+  const banks = (S.meta.bank_accounts || []).map((b) =>
+    `<option value="${b.id}">${esc(b.bank_name)}${b.alias ? " " + esc(b.alias) : ""} · ${esc(b.currency)}</option>`).join("");
+
+  el("page").innerHTML = `
+  <div class="hero">
+    <div><h1>${esc(r.reimb_no)}</h1>
+      <p>${esc(r.applicant)} · ${esc(r.apply_date)} · ${esc(r.currency)} ${money(r.total_amount)} · 折合 ${money(r.amount_hkd)} HKD</p></div>
+    ${canWrite() && r.status === "open" ? `<button class="btn" id="rbPay" style="margin-left:auto;background:#fff">标记已付款</button>
+      <button class="btn" id="rbVoid" style="background:#fff;margin-left:8px;color:#b3402f">作废</button>` : ""}
+    ${canWrite() && r.status === "open" ? `<button class="btn" id="rbDel" style="background:#fff;margin-left:8px;color:#b3402f">删除</button>` : ""}
+    <button class="btn" id="rbBack2" style="margin-left:${canWrite() ? "8px" : "auto"};background:#fff">← 返回</button>
+  </div>
+
+  <div class="grid2" style="margin-top:13px">
+    <div class="panel">
+      <h3>单据信息</h3>
+      <table style="margin-top:6px"><tbody>
+        <tr><td style="color:var(--muted);width:110px">状态</td><td>${rbStTag(r.status)}</td></tr>
+        <tr><td style="color:var(--muted)">报销人</td><td><b>${esc(r.applicant)}</b></td></tr>
+        <tr><td style="color:var(--muted)">申请日期</td><td>${esc(r.apply_date)}</td></tr>
+        <tr><td style="color:var(--muted)">子账户</td><td>${esc(r.sub_account_name || "")}</td></tr>
+        <tr><td style="color:var(--muted)">币种 / 金额</td><td><b>${esc(r.currency)} ${money(r.total_amount)}</b></td></tr>
+        <tr><td style="color:var(--muted)">折合 HKD</td><td><b>${money(r.amount_hkd)}</b></td></tr>
+        ${r.paid_date ? `<tr><td style="color:var(--muted)">付款日期</td><td>${esc(r.paid_date)}</td></tr>` : ""}
+        ${r.paid_bank_name ? `<tr><td style="color:var(--muted)">付款账户</td><td>${esc(r.paid_bank_name)}</td></tr>` : ""}
+        ${r.txn_no ? `<tr><td style="color:var(--muted)">关联流水</td><td style="font-family:ui-monospace,monospace;font-size:11px">${esc(r.txn_no)}</td></tr>` : ""}
+        ${r.note ? `<tr><td style="color:var(--muted)">备注</td><td style="font-size:11.5px;white-space:pre-wrap">${esc(r.note)}</td></tr>` : ""}
+      </tbody></table>
+      ${r.status === "paid" ? `<div style="margin-top:10px;font-size:10.5px;color:var(--muted);background:#f6f8f7;border-radius:8px;padding:8px 10px">已付款的单金额与明细已锁定。确需更正，请作废后重开一张。</div>` : ""}
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <h3 style="margin:0">报销凭证</h3>
+        <span id="rbFileMeta" style="font-size:11px;color:var(--muted)"></span>
+        ${canWrite() ? `<button class="btn btn-p" id="rbUp" style="margin-left:auto">＋ 上传</button>
+        <input type="file" id="rbFileInput" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic" />` : ""}
+      </div>
+      <div id="rbDrop" style="margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:16px;text-align:center;font-size:11.5px;color:var(--muted);background:#fbfcfa;cursor:${canWrite() ? "pointer" : "default"}">
+        ${canWrite() ? "发票照片、行程单、付款截图都可以拖进来。可多选。" : "只读：可查看与下载凭证。"}
+      </div>
+      <div id="rbFileList"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:13px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <h3 style="margin:0">费用明细 <span style="font-size:11px;color:var(--muted);font-weight:400">${(r.items || []).length} 条 · 合计 ${money(r.total_amount)} ${esc(r.currency)}</span></h3>
+      ${canWrite() && !locked ? `<button class="btn" id="rbAddItem" style="margin-left:auto;padding:5px 11px;font-size:11px">＋ 加一条</button>` : ""}
+    </div>
+    <table style="margin-top:8px">
+      <thead><tr><th style="width:44px">序号</th><th>费用日期</th><th>类别</th><th class="num">金额</th><th>说明</th><th>关联票据</th><th></th></tr></thead>
+      <tbody>${itemRows || `<tr><td colspan="7" class="empty">还没有明细。总额为 0 时不能标记付款。</td></tr>`}</tbody>
+    </table>
+
+    <div id="rbItemForm" style="display:none;margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfcfa">
+      <div style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:8px" id="rbItemFormTitle">加一条明细</div>
+      <div class="grid2" style="margin-top:0;grid-template-columns:150px 190px 130px 1fr">
+        <div class="field"><label>费用日期</label><input id="ri_date" type="date" /></div>
+        <div class="field"><label>费用类别</label><select id="ri_cat">${rbCatOptions(null)}</select></div>
+        <div class="field"><label>金额</label><input id="ri_amt" inputmode="decimal" placeholder="0.00" /></div>
+        <div class="field"><label>说明</label><input id="ri_note" placeholder="选填" /></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-p" id="riSave" style="padding:6px 13px;font-size:11.5px">保存明细</button>
+        <button class="btn" id="riCancel" style="padding:6px 12px;font-size:11.5px">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rbPayBox" style="display:none" class="panel">
+    <h3>标记已付款</h3>
+    <div class="sub">付款后金额与明细会锁定。银行账户和流水都可以不填（现金付、垫付后还）。</div>
+    <div class="grid2" style="margin-top:0;grid-template-columns:170px 1fr 1.2fr">
+      <div class="field"><label>付款日期</label><input id="rp_date" type="date" value="${new Date().toISOString().slice(0, 10)}" /></div>
+      <div class="field"><label>付款账户（可选）</label><select id="rp_bank"><option value="">不指定（现金等）</option>${banks}</select></div>
+      <div class="field"><label>关联流水（可选）</label><select id="rp_txn"><option value="">不关联</option></select></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn btn-p" id="rp_go" style="padding:7px 14px;font-size:11.5px">确认已付款</button>
+      <button class="btn" id="rp_cancel" style="padding:7px 12px;font-size:11.5px">取消</button>
+    </div>
+  </div>`;
+
+  el("rbBack2").addEventListener("click", loadReimbursements);
+
+  const delBtn = el("rbDel");
+  if (delBtn) delBtn.addEventListener("click", async () => {
+    if (!confirm(`删除 ${r.reimb_no}？\n\n待付款的单可以直接删。已付款的请用作废保留记录。`)) return;
+    try { await api("/reimbursements/" + id, { method: "DELETE" }); loadReimbursements(); }
+    catch (err) { alert(err.message); }
+  });
+
+  const voidBtn = el("rbVoid");
+  if (voidBtn) voidBtn.addEventListener("click", async () => {
+    const reason = prompt("作废原因（会记入审计日志，必填）：");
+    if (!reason || !reason.trim()) return;
+    try { await api(`/reimbursements/${id}/void`, { method: "POST", body: JSON.stringify({ reason: reason.trim() }) }); openReimbDetail(id); }
+    catch (err) { alert(err.message); }
+  });
+
+  const payBtn = el("rbPay");
+  if (payBtn) payBtn.addEventListener("click", async () => {
+    const box = el("rbPayBox");
+    box.style.display = "block";
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+    // 只列同币种、付款方向的流水，减少选错的机会
+    try {
+      const t = await api("/transactions?size=200");
+      const opts = (t.items || [])
+        .filter((x) => x.type === "expense" && String(x.currency).toUpperCase() === String(r.currency).toUpperCase())
+        .slice(0, 60)
+        .map((x) => `<option value="${x.id}">${esc(x.txn_date)} · ${money(x.amount)} ${esc(x.currency)} · ${esc(x.counterparty || x.summary || "")}</option>`)
+        .join("");
+      el("rp_txn").innerHTML = `<option value="">不关联</option>` + opts;
+    } catch (e) { /* 拉不到流水就不让选，仍可标记付款 */ }
+  });
+  const payCancel = el("rp_cancel");
+  if (payCancel) payCancel.addEventListener("click", () => { el("rbPayBox").style.display = "none"; });
+  const payGo = el("rp_go");
+  if (payGo) payGo.addEventListener("click", async () => {
+    payGo.disabled = true;
+    try {
+      await api(`/reimbursements/${id}/pay`, {
+        method: "POST",
+        body: JSON.stringify({
+          paid_date: el("rp_date").value,
+          paid_bank_account_id: el("rp_bank").value ? Number(el("rp_bank").value) : null,
+          txn_id: el("rp_txn").value ? Number(el("rp_txn").value) : null,
+        }),
+      });
+      openReimbDetail(id);
+    } catch (err) { alert(err.message); payGo.disabled = false; }
+  });
+
+  // ── 明细增删改 ──
+  const addBtn = el("rbAddItem");
+  if (addBtn) addBtn.addEventListener("click", () => {
+    editingItemId = 0;
+    el("rbItemFormTitle").textContent = "加一条明细";
+    el("ri_date").value = new Date().toISOString().slice(0, 10);
+    el("ri_cat").value = "";
+    el("ri_amt").value = "";
+    el("ri_note").value = "";
+    el("rbItemForm").style.display = "block";
+  });
+  const riCancel = el("riCancel");
+  if (riCancel) riCancel.addEventListener("click", () => { el("rbItemForm").style.display = "none"; editingItemId = 0; });
+
+  el("page").querySelectorAll("[data-edititem]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const it = (r.items || []).find((x) => x.id === Number(b.dataset.edititem));
+      if (!it) return;
+      editingItemId = it.id;
+      el("rbItemFormTitle").textContent = `修改第 ${it.seq} 条明细`;
+      el("ri_date").value = it.expense_date;
+      el("ri_cat").value = it.category_id || "";
+      el("ri_amt").value = it.amount;
+      el("ri_note").value = it.note || "";
+      el("rbItemForm").style.display = "block";
+    }));
+
+  el("page").querySelectorAll("[data-delitem]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      if (!confirm("删除这条明细？总额会重新汇总。")) return;
+      b.disabled = true;
+      try { await api(`/reimbursements/${id}/items/${b.dataset.delitem}`, { method: "DELETE" }); openReimbDetail(id); }
+      catch (err) { alert(err.message); b.disabled = false; }
+    }));
+
+  const riSave = el("riSave");
+  if (riSave) riSave.addEventListener("click", async () => {
+    const amt = el("ri_amt").value.trim();
+    if (!amt || !(Number(amt) >= 0)) { alert("金额填一下"); return; }
+    const nextSeq = editingItemId
+      ? ((r.items || []).find((x) => x.id === editingItemId) || {}).seq
+      : ((r.items || []).reduce((m, x) => Math.max(m, x.seq), 0) + 1);
+    const payload = {
+      seq: nextSeq,
+      expense_date: el("ri_date").value,
+      category_id: el("ri_cat").value ? Number(el("ri_cat").value) : null,
+      amount: amt,
+      note: el("ri_note").value.trim() || null,
+      invoice_id: editingItemId
+        ? (((r.items || []).find((x) => x.id === editingItemId) || {}).invoice_id || null)
+        : null,
+    };
+    riSave.disabled = true;
+    try {
+      if (editingItemId) await api(`/reimbursements/${id}/items/${editingItemId}`, { method: "PATCH", body: JSON.stringify(payload) });
+      else await api(`/reimbursements/${id}/items`, { method: "POST", body: JSON.stringify(payload) });
+      openReimbDetail(id);
+    } catch (err) { alert(err.message); riSave.disabled = false; }
+  });
+
+  // ── 凭证 ──
+  if (canWrite()) {
+    const pick = () => el("rbFileInput").click();
+    el("rbUp").addEventListener("click", pick);
+    el("rbFileInput").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (files.length) uploadReimbFiles(id, files);
+    });
+    const dz = el("rbDrop");
+    dz.addEventListener("click", pick);
+    dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.style.background = "#eaf3de"; dz.style.borderColor = "var(--green)"; });
+    dz.addEventListener("dragleave", () => { dz.style.background = "#fbfcfa"; dz.style.borderColor = "var(--line)"; });
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault(); dz.style.background = "#fbfcfa"; dz.style.borderColor = "var(--line)";
+      const files = Array.from(e.dataTransfer.files || []);
+      if (files.length) uploadReimbFiles(id, files);
+    });
+  }
+  refreshReimbFiles(id);
+}
+
+async function refreshReimbFiles(reimbId) {
+  const box = el("rbFileList"), meta = el("rbFileMeta");
+  if (!box) return;
+  let files;
+  try { files = await api(`/reimbursements/${reimbId}/files`); }
+  catch (err) { box.innerHTML = `<div class="err show">${esc(err.message)}</div>`; return; }
+  if (meta) {
+    const total = files.reduce((s, f) => s + Number(f.size_bytes || 0), 0);
+    meta.textContent = files.length ? `${files.length} 个 · ${(total / 1048576).toFixed(1)} MB` : "还没有凭证";
+  }
+  if (!files.length) {
+    box.innerHTML = `<div style="padding:12px 0 2px;font-size:11.5px;color:var(--muted)">凭证会随报销单一起打包导出，交给会计师存档。</div>`;
+    return;
+  }
+  box.innerHTML = `<table style="margin-top:6px">
+    <thead><tr><th>文件名</th><th class="num">大小</th><th></th></tr></thead>
+    <tbody>${files.map((f) => `<tr>
+      <td style="font-size:11.5px"><b>${esc(f.original_name)}</b></td>
+      <td class="num" style="font-size:11px;color:var(--muted)">${esc(f.size_human)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn" data-dl="${f.id}" data-name="${esc(f.original_name)}" style="padding:3px 8px;font-size:11px">下载</button>
+        ${canWrite() ? `<button class="btn" data-rm="${f.id}" data-name="${esc(f.original_name)}" style="padding:3px 8px;font-size:11px;color:#b3402f">删除</button>` : ""}
+      </td></tr>`).join("")}</tbody></table>`;
+
+  box.querySelectorAll("[data-dl]").forEach((b) =>
+    b.addEventListener("click", () =>
+      downloadAuthed(`/reimbursements/${reimbId}/files/${b.dataset.dl}/download`, b.dataset.name)));
+  box.querySelectorAll("[data-rm]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      if (!confirm(`删除「${b.dataset.name}」？服务器文件会保留。`)) return;
+      b.disabled = true;
+      try { await api(`/reimbursements/${reimbId}/files/${b.dataset.rm}`, { method: "DELETE" }); await refreshReimbFiles(reimbId); }
+      catch (err) { alert(err.message); b.disabled = false; }
+    }));
+}
+
+async function uploadReimbFiles(reimbId, files) {
+  const box = el("rbFileList");
+  const maxBytes = 25 * 1024 * 1024;
+  let done = 0;
+  const failed = [];
+  for (const f of files) {
+    if (f.size === 0) { failed.push(`${f.name}：空文件`); continue; }
+    if (f.size > maxBytes) { failed.push(`${f.name}：超过 25MB`); continue; }
+    if (box) box.innerHTML = `<div class="loading">上传中 ${done + 1}/${files.length}　${esc(f.name)}</div>`;
+    const fd = new FormData();
+    fd.append("file", f);
+    try { await api(`/reimbursements/${reimbId}/files`, { method: "POST", body: fd }); done++; }
+    catch (err) { failed.push(`${f.name}：${err.message}`); }
+  }
+  await refreshReimbFiles(reimbId);
+  if (failed.length) alert(`上传完成 ${done} 个，失败 ${failed.length} 个：\n\n${failed.join("\n")}`);
+}
+
+/* ---------- 账号管理（老板与财务可见；老板账号对财务只读） ---------- */
+const ROLE_LABEL = { owner: "老板", finance: "财务", accountant: "会计师" };
+const ACT_LABEL = { create: "新建", update: "修改", reset_password: "重置密码" };
+
+function roleTag(r) {
+  const cls = r === "owner" ? "t-green" : r === "finance" ? "t-blue" : "";
+  return `<span class="tag ${cls}">${ROLE_LABEL[r] || esc(r)}</span>`;
+}
+
+async function loadAdmin() {
+  el("page").innerHTML = `<div class="loading">读取账号…</div>`;
+  let users, ov, logs;
+  try {
+    [users, ov, logs] = await Promise.all([
+      api("/admin/users"),
+      api("/admin/overview"),
+      api("/admin/audit-logs?limit=15&table_name=users"),
+    ]);
+  } catch (err) {
+    el("page").innerHTML = `<div class="soon-panel"><h3>读取失败</h3><p>${esc(err.message)}</p></div>`;
+    return;
+  }
+
+  const iAmOwner = S.user.role === "owner";
+  const rows = users.map((u) => {
+    const self = u.id === S.user.id;
+    // 财务看得见老板账号，但动不了：按钮禁用，后端同样 403。
+    // 不整行隐藏是因为得让人知道系统里有几个账号、谁在当老板。
+    const locked = !iAmOwner && u.role === "owner";
+    const lockBtn = (label, tip) =>
+      `<button class="btn" disabled title="${tip}" style="padding:4px 9px;font-size:11px;opacity:.4">${label}</button>`;
+    return `<tr>
+      <td>
+        <div style="font-weight:650;color:var(--navy)">${esc(u.name)}${self ? ` <span class="tag t-blue">我</span>` : ""}</div>
+        <div style="font-size:11px;color:var(--muted)">${esc(u.email)}</div>
+      </td>
+      <td>${roleTag(u.role)}</td>
+      <td>${u.is_active ? `<span class="tag t-green">在用</span>` : `<span class="tag" style="background:#f6e5e2;color:#b3402f">已停用</span>`}</td>
+      <td style="font-size:11px;color:var(--muted);white-space:nowrap">${esc(String(u.created_at || "").slice(0, 10))}</td>
+      <td style="white-space:nowrap">
+        ${locked
+          ? lockBtn("资料", "老板账号只能由老板本人管理")
+            + lockBtn("改密码", "不能重置老板的密码")
+            + lockBtn("停用", "不能停用老板账号")
+          : `<button class="btn" data-edit="${u.id}" style="padding:4px 9px;font-size:11px">资料</button>
+             <button class="btn" data-pwd="${u.id}" style="padding:4px 9px;font-size:11px">改密码</button>
+             ${self
+               ? `<button class="btn" disabled title="不能停用自己" style="padding:4px 9px;font-size:11px;opacity:.45">停用</button>`
+               : `<button class="btn" data-toggle="${u.id}" style="padding:4px 9px;font-size:11px">${u.is_active ? "停用" : "启用"}</button>`}`}
+      </td>
+    </tr>`;
+  }).join("");
+
+  const logRows = logs.length
+    ? logs.map((l) => `<tr>
+        <td style="font-size:11px;color:var(--muted);white-space:nowrap">${esc(String(l.created_at || "").replace("T", " ").slice(0, 16))}</td>
+        <td><span class="tag t-blue">${ACT_LABEL[l.action] || esc(l.action)}</span></td>
+        <td style="font-size:11px">${esc((l.after && (l.after.email || l.after.name)) || (l.before && l.before.email) || "—")}</td>
+        <td style="font-size:11px;color:var(--muted)">${esc(l.ip || "—")}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="4" style="color:var(--muted);font-size:12px">暂无记录</td></tr>`;
+
+  el("page").innerHTML = `
+  <div class="hero">
+    <div>
+      <h1>账号管理 · 登录权限</h1>
+      <p>共 ${ov.users_total} 个账号，${ov.users_active} 个在用，其中 ${ov.owners_active} 个老板账号。新建、改角色、重置密码都会记审计日志。${iAmOwner ? "" : "老板账号对你只读 —— 改资料、改密码、停用都动不了，需要时找老板本人。"}</p>
+    </div>
+    <button class="btn btn-p" id="newUser" style="margin-left:auto">＋ 新建账号</button>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin:0 0 10px">全部账号</h3>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>账号</th><th>角色</th><th>状态</th><th>创建</th><th>操作</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="sub" style="margin-top:10px">
+      不做删除，只做停用 —— 账目和审计都靠账号 ID 追溯，删人会留下断链。停用后该账号立即无法登录。
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin:0 0 10px">最近操作</h3>
+    <table>
+      <thead><tr><th>时间</th><th>动作</th><th>对象</th><th>来源 IP</th></tr></thead>
+      <tbody>${logRows}</tbody>
+    </table>
+  </div>`;
+
+  el("newUser").addEventListener("click", () => openUserDialog(null, users));
+  el("page").querySelectorAll("[data-edit]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const u = users.find((x) => x.id === Number(b.dataset.edit));
+      openUserDialog(u, users);
+    })
+  );
+  el("page").querySelectorAll("[data-pwd]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const u = users.find((x) => x.id === Number(b.dataset.pwd));
+      openResetDialog(u);
+    })
+  );
+  el("page").querySelectorAll("[data-toggle]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      const u = users.find((x) => x.id === Number(b.dataset.toggle));
+      const verb = u.is_active ? "停用" : "启用";
+      if (!confirm(`${verb}账号 ${u.email}？${u.is_active ? "停用后该账号立即无法登录。" : ""}`)) return;
+      b.disabled = true;
+      try {
+        await api(`/admin/users/${u.id}`, { method: "PATCH", body: JSON.stringify({ is_active: !u.is_active }) });
+        await loadAdmin();
+      } catch (err) {
+        alert(err.message); b.disabled = false;
+      }
+    })
+  );
+}
+
+function adminModal(inner) {
+  el("page").insertAdjacentHTML("beforeend", `
+    <div id="adminModal" style="position:fixed;inset:0;background:rgba(20,30,26,.35);display:grid;place-items:center;z-index:20">
+      <div class="panel" style="width:min(520px,94vw);max-height:88vh;overflow:auto">${inner}</div>
+    </div>`);
+  el("adminModal").addEventListener("click", (e) => { if (e.target.id === "adminModal") el("adminModal").remove(); });
+}
+
+function openUserDialog(user, allUsers) {
+  const isNew = !user;
+  const iAmOwner = S.user.role === "owner";
+  if (!isNew && !iAmOwner && user.role === "owner") {
+    return alert("老板账号只能由老板本人管理");
+  }
+  // 财务的角色下拉里没有「老板」—— 后端同样会拦，这里不给选项省得白点一次
+  const roleOpts = ["owner", "finance", "accountant"]
+    .filter((r) => iAmOwner || r !== "owner")
+    .map((r) => `<option value="${r}" ${user && user.role === r ? "selected" : ""}>${ROLE_LABEL[r]}</option>`)
+    .join("");
+  adminModal(`
+    <div style="display:flex;align-items:center"><h3 style="margin:0">${isNew ? "新建账号" : "修改资料"}</h3><button class="btn" id="closeAdm" style="margin-left:auto">关闭</button></div>
+    <div class="sub">${isNew ? "创建后把邮箱和初始密码告诉本人，让他登录后自行修改。" : "邮箱可以随时改 —— 这是把占位邮箱换成真实邮箱的地方，不影响已有账目。"}</div>
+    <form id="userForm">
+      <div class="field"><label>姓名</label><input id="uName" value="${user ? esc(user.name) : ""}" placeholder="如 陈大文" /></div>
+      <div class="field"><label>登录邮箱</label><input id="uEmail" type="text" value="${user ? esc(user.email) : ""}" placeholder="name@company.com" /></div>
+      <div class="field"><label>角色</label><select id="uRole">${roleOpts}</select></div>
+      ${isNew ? `<div class="field"><label>初始密码（至少 8 位）</label><input id="uPwd" type="text" placeholder="留空则自动生成" /></div>` : ""}
+      <div class="err" id="uErr"></div>
+      <button class="btn btn-p" type="submit" style="width:100%">${isNew ? "创建账号" : "保存修改"}</button>
+    </form>
+    <div class="sub" style="margin-top:10px">
+      角色权限：老板＝全部功能含账号管理；财务＝记账与合同，另可管账号；会计师＝只读看报表。${iAmOwner ? "" : "<br>你能管财务和会计师账号；老板账号与「提升为老板」这一步只有老板能做。"}
+    </div>`);
+  el("closeAdm").addEventListener("click", () => el("adminModal").remove());
+  el("uName").focus();
+
+  el("userForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const err = el("uErr"); err.classList.remove("show");
+    const showErr = (m) => { err.textContent = m; err.classList.add("show"); };
+    const name = el("uName").value.trim();
+    const email = el("uEmail").value.trim();
+    if (!name) return showErr("请填写姓名");
+    if (!email) return showErr("请填写登录邮箱");
+    const btn = ev.target.querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = "保存中…";
+    try {
+      if (isNew) {
+        const pwd = el("uPwd").value.trim() || (Math.random().toString(36).slice(2, 10) + "Aa1");
+        const created = await api("/admin/users", {
+          method: "POST",
+          body: JSON.stringify({ email, name, role: el("uRole").value, password: pwd }),
+        });
+        el("adminModal").remove();
+        await loadAdmin();
+        alert(`账号已创建\n\n邮箱：${created.email}\n初始密码：${pwd}\n\n请通过安全渠道转给本人，提醒其登录后立即自行修改。`);
+      } else {
+        await api(`/admin/users/${user.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ email, name, role: el("uRole").value }),
+        });
+        el("adminModal").remove();
+        await loadAdmin();
+      }
+    } catch (e2) {
+      btn.disabled = false; btn.textContent = isNew ? "创建账号" : "保存修改";
+      showErr(e2.message);
+    }
+  });
+}
+
+function openResetDialog(user) {
+  if (S.user.role !== "owner" && user.role === "owner") {
+    return alert("老板账号只能由老板本人管理");
+  }
+  adminModal(`
+    <div style="display:flex;align-items:center"><h3 style="margin:0">重置登录密码</h3><button class="btn" id="closeAdm" style="margin-left:auto">关闭</button></div>
+    <div class="sub">对象：<b>${esc(user.name)}</b> · ${esc(user.email)}<br>留空则由系统生成随机密码。新密码只显示这一次，关掉就找不回来，只能再重置。</div>
+    <form id="resetForm">
+      <div class="field"><label>新密码（至少 8 位，留空自动生成）</label><input id="rPwd" type="text" placeholder="不填则随机生成" /></div>
+      <div class="err" id="rErr"></div>
+      <button class="btn btn-p" type="submit" style="width:100%">确认重置</button>
+    </form>
+    <div id="rResult"></div>`);
+  el("closeAdm").addEventListener("click", () => el("adminModal").remove());
+  el("rPwd").focus();
+
+  el("resetForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const err = el("rErr"); err.classList.remove("show");
+    const showErr = (m) => { err.textContent = m; err.classList.add("show"); };
+    const pwd = el("rPwd").value.trim();
+    if (pwd && pwd.length < 8) return showErr("新密码至少 8 位");
+    const btn = ev.target.querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = "重置中…";
+    try {
+      const r = await api(`/admin/users/${user.id}/password`, {
+        method: "POST",
+        body: JSON.stringify({ new_password: pwd || null }),
+      });
+      btn.style.display = "none";
+      el("rResult").innerHTML = `
+        <div style="margin-top:12px;padding:12px 14px;background:var(--green2);border-radius:10px">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px">新密码（仅此一次显示）</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <code id="newPwd" style="font-size:15px;font-weight:700;color:var(--green);letter-spacing:.5px">${esc(r.password)}</code>
+            <button class="btn" id="copyPwd" style="margin-left:auto;padding:4px 10px;font-size:11px">复制</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px">请通过安全渠道转给 ${esc(r.email)}，提醒其登录后立即自行修改。</div>
+        </div>`;
+      el("copyPwd").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(r.password); el("copyPwd").textContent = "已复制"; }
+        catch { el("newPwd").select && document.getSelection().selectAllChildren(el("newPwd")); }
+      });
+    } catch (e2) {
+      btn.disabled = false; btn.textContent = "确认重置";
+      showErr(e2.message);
+    }
+  });
+}
+
+/* ---------- 启动 ---------- */
+async function boot() {
+  try {
+    S.user = await api("/auth/me");
+    S.meta = await api("/meta/bootstrap");
+    renderShell();
+  } catch (err) {
+    logout();
+  }
+}
+
+(async function init() {
+  if (!S.token) return renderLogin();
+  await boot();
+})();
+</script>
+</body>
+</html>
