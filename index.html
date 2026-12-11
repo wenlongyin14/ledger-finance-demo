@@ -568,7 +568,7 @@ const D = (function () {
   };
 
   return {
-    user: { id: 1, name: "龙哥", email: "owner@vinceconsulting.hk", role: "owner", entity_id: 1 },
+    user: { id: 1, name: "管理员", email: "owner@vinceconsulting.hk", role: "owner", entity_id: 1 },
     meta: {
       user_entity: { id: 1, name: "Vince Consulting Ltd.", base_currency: "HKD" },
       sub_accounts: SUBS,
@@ -890,7 +890,6 @@ function renderShell() {
       <div class="nav" id="nav"></div>
       <div class="sidebar-bottom">
         <div class="ent"><div class="ent-name">${esc(S.meta.user_entity ? S.meta.user_entity.name : "—")}</div><div class="ent-sub">香港 · 本位币 ${esc(S.meta.user_entity ? S.meta.user_entity.base_currency : "HKD")} · 多业务账户</div></div>
-        <div class="who"><span class="avatar">${esc((S.user.name || "?")[0])}</span><span>${esc(S.user.name)} · ${roleName(S.user.role)}</span></div>
       </div>
     </aside>
     <div class="main">
